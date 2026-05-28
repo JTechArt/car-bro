@@ -3,14 +3,13 @@ package com.carbro.services.infrastructure.adapter.out.persistence;
 import com.carbro.services.application.port.out.ServiceRepository;
 import com.carbro.services.domain.model.CarWashService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Repository;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Repository @RequiredArgsConstructor
 public class MongoServiceRepository implements ServiceRepository {
@@ -29,18 +28,18 @@ public class MongoServiceRepository implements ServiceRepository {
 
     @Override
     public List<CarWashService> findAll() {
-        return mongoTemplate.findAll(ServiceDocument.class).stream()
+        Query query = new Query().with(Sort.by(Sort.Direction.ASC, "displayOrder"));
+        return mongoTemplate.find(query, ServiceDocument.class).stream()
                 .map(ServiceDocument::toDomain)
-                .sorted(Comparator.comparingInt(CarWashService::getDisplayOrder))
-                .collect(Collectors.toList());
+                .toList();
     }
 
     @Override
     public List<CarWashService> findByIsActiveTrue() {
-        Query query = Query.query(Criteria.where("active").is(true));
+        Query query = Query.query(Criteria.where("active").is(true))
+                .with(Sort.by(Sort.Direction.ASC, "displayOrder"));
         return mongoTemplate.find(query, ServiceDocument.class).stream()
                 .map(ServiceDocument::toDomain)
-                .sorted(Comparator.comparingInt(CarWashService::getDisplayOrder))
-                .collect(Collectors.toList());
+                .toList();
     }
 }
