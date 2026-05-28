@@ -13,10 +13,13 @@ import com.carbro.orders.domain.model.Order;
 import com.carbro.orders.domain.model.OrderLocation;
 import com.carbro.orders.domain.model.OrderStatus;
 import com.carbro.orders.domain.model.PaymentStatus;
+import com.carbro.orders.infrastructure.adapter.out.websocket.OrderStatusWebSocketBroadcaster;
 import com.carbro.shared.domain.exception.DomainException;
 import com.carbro.shared.domain.exception.NotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -35,6 +38,18 @@ public class OrderService implements CreateOrderUseCase, UpdateOrderStatusUseCas
     private final OrderRepository orderRepository;
     private final PaymentPort paymentPort;
     private final WorkerNotificationPort workerNotificationPort;
+
+    @Nullable
+    private OrderStatusWebSocketBroadcaster statusBroadcaster;
+
+    @Autowired(required = false)
+    public void setStatusBroadcaster(OrderStatusWebSocketBroadcaster statusBroadcaster) {
+        this.statusBroadcaster = statusBroadcaster;
+    }
+
+    private void broadcastIfAvailable(Order order) {
+        if (statusBroadcaster != null) statusBroadcaster.broadcastStatusChange(order);
+    }
 
     @Override
     public Order createOrder(String clientId, String serviceId, List<String> addOnIds,
@@ -55,7 +70,9 @@ public class OrderService implements CreateOrderUseCase, UpdateOrderStatusUseCas
         if (!order.canTransitionTo(newStatus)) {
             throw new DomainException("Invalid status transition from " + order.getStatus() + " to " + newStatus);
         }
-        return orderRepository.save(order.withStatus(newStatus).withUpdatedAt(Instant.now()));
+        Order saved = orderRepository.save(order.withStatus(newStatus).withUpdatedAt(Instant.now()));
+        broadcastIfAvailable(saved);
+        return saved;
     }
 
     @Override
@@ -66,6 +83,7 @@ public class OrderService implements CreateOrderUseCase, UpdateOrderStatusUseCas
         }
         Order assigned = orderRepository.save(order.withStatus(OrderStatus.ASSIGNED)
                 .withWorkerId(workerId).withUpdatedAt(Instant.now()));
+        broadcastIfAvailable(assigned);
         workerNotificationPort.notifyWorker(workerId, orderId);
         return assigned;
     }
@@ -82,6 +100,7 @@ public class OrderService implements CreateOrderUseCase, UpdateOrderStatusUseCas
         Order completed = order.withStatus(OrderStatus.COMPLETED)
                 .withCompletedAt(Instant.now()).withUpdatedAt(Instant.now());
         Order saved = orderRepository.save(completed);
+        broadcastIfAvailable(saved);
         paymentPort.capturePayment(orderId);
         return saved;
     }
@@ -95,6 +114,7 @@ public class OrderService implements CreateOrderUseCase, UpdateOrderStatusUseCas
         }
         boolean beforeAssignment = order.getStatus() == OrderStatus.PENDING;
         Order cancelled = orderRepository.save(order.withStatus(OrderStatus.CANCELLED).withUpdatedAt(Instant.now()));
+        broadcastIfAvailable(cancelled);
         if (beforeAssignment) {
             paymentPort.refundPayment(orderId);
         }
