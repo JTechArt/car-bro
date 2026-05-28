@@ -1,5 +1,6 @@
 package com.carbro.orders.application.service;
 
+import com.carbro.orders.application.port.out.WorkerBroadcastPort;
 import com.carbro.orders.domain.model.AssignmentMode;
 import com.carbro.orders.domain.model.Order;
 import com.carbro.orders.domain.model.OrderLocation;
@@ -14,7 +15,6 @@ import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.messaging.simp.SimpMessagingTemplate;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.*;
@@ -25,13 +25,13 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class BroadcastServiceTest {
 
-    @Mock private SimpMessagingTemplate messagingTemplate;
+    @Mock private WorkerBroadcastPort workerBroadcastPort;
     @Mock private NearbyWorkerQuery nearbyWorkerQuery;
     private BroadcastService broadcastService;
 
     @BeforeEach
     void setUp() {
-        broadcastService = new BroadcastService(messagingTemplate, nearbyWorkerQuery, 5.0);
+        broadcastService = new BroadcastService(workerBroadcastPort, nearbyWorkerQuery, 5.0);
     }
 
     @Test
@@ -50,8 +50,8 @@ class BroadcastServiceTest {
         int notified = broadcastService.broadcastOrder(order);
 
         assertThat(notified).isEqualTo(2);
-        verify(messagingTemplate).convertAndSendToUser(eq("wp-1"), eq("/queue/requests"), any());
-        verify(messagingTemplate).convertAndSendToUser(eq("wp-2"), eq("/queue/requests"), any());
+        verify(workerBroadcastPort).broadcastToWorker(eq("wp-1"), eq(order));
+        verify(workerBroadcastPort).broadcastToWorker(eq("wp-2"), eq(order));
     }
 
     @Test
@@ -66,6 +66,6 @@ class BroadcastServiceTest {
         int notified = broadcastService.broadcastOrder(order);
 
         assertThat(notified).isEqualTo(0);
-        verify(messagingTemplate, never()).convertAndSendToUser(any(), any(), any());
+        verify(workerBroadcastPort, never()).broadcastToWorker(any(), any());
     }
 }

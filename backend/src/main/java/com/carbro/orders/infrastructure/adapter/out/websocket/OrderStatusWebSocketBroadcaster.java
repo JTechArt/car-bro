@@ -1,5 +1,6 @@
 package com.carbro.orders.infrastructure.adapter.out.websocket;
 
+import com.carbro.orders.application.port.out.OrderStatusBroadcastPort;
 import com.carbro.orders.domain.model.Order;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -11,7 +12,7 @@ import java.util.Map;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-public class OrderStatusWebSocketBroadcaster {
+public class OrderStatusWebSocketBroadcaster implements OrderStatusBroadcastPort {
 
     private final SimpMessagingTemplate messagingTemplate;
 

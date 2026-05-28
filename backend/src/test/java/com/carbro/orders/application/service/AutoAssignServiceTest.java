@@ -52,6 +52,24 @@ class AutoAssignServiceTest {
     }
 
     @Test
+    void attemptAutoAssign_selectsNearestWorker_whenMultipleAvailable() {
+        // near worker first (as nearbyWorkerQuery contract guarantees nearest-first)
+        WorkerProfile nearWorker = new WorkerProfile("wp-near", "u1", WorkerStatus.ACTIVE,
+                OnlineStatus.ONLINE, new GeoLocation(40.18, 44.51), 4.5, 20, 0, 0, null);
+        WorkerProfile farWorker = new WorkerProfile("wp-far", "u2", WorkerStatus.ACTIVE,
+                OnlineStatus.ONLINE, new GeoLocation(40.25, 44.60), 4.8, 50, 0, 0, null);
+        when(nearbyWorkerQuery.findNearbyOnlineWorkers(anyDouble(), anyDouble(), anyDouble()))
+                .thenReturn(List.of(nearWorker, farWorker)); // near first per contract
+
+        boolean result = autoAssignService.attemptAutoAssign("ord-1",
+                new OrderLocation("addr", 40.18, 44.51), List.of());
+
+        assertThat(result).isTrue();
+        verify(workerNotificationPort).notifyWorker("wp-near", "ord-1");
+        verify(workerNotificationPort, never()).notifyWorker("wp-far", "ord-1");
+    }
+
+    @Test
     void attemptAutoAssign_excludesAlreadyTriedWorkers() {
         WorkerProfile w1 = new WorkerProfile("wp-1", "u1", WorkerStatus.ACTIVE,
                 OnlineStatus.ONLINE, new GeoLocation(40.18, 44.51), 4.8, 50, 0, 0, null);

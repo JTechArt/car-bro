@@ -7,13 +7,13 @@ import com.carbro.orders.application.port.in.QueryOrderUseCase;
 import com.carbro.orders.application.port.in.UpdateOrderStatusUseCase;
 import com.carbro.orders.application.port.out.OrderRepository;
 import com.carbro.orders.application.port.out.PaymentPort;
+import com.carbro.orders.application.port.out.OrderStatusBroadcastPort;
 import com.carbro.orders.application.port.out.WorkerNotificationPort;
 import com.carbro.orders.domain.model.AssignmentMode;
 import com.carbro.orders.domain.model.Order;
 import com.carbro.orders.domain.model.OrderLocation;
 import com.carbro.orders.domain.model.OrderStatus;
 import com.carbro.orders.domain.model.PaymentStatus;
-import com.carbro.orders.infrastructure.adapter.out.websocket.OrderStatusWebSocketBroadcaster;
 import com.carbro.shared.domain.exception.DomainException;
 import com.carbro.shared.domain.exception.NotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -40,10 +40,10 @@ public class OrderService implements CreateOrderUseCase, UpdateOrderStatusUseCas
     private final WorkerNotificationPort workerNotificationPort;
 
     @Nullable
-    private OrderStatusWebSocketBroadcaster statusBroadcaster;
+    private OrderStatusBroadcastPort statusBroadcaster;
 
     @Autowired(required = false)
-    public void setStatusBroadcaster(OrderStatusWebSocketBroadcaster statusBroadcaster) {
+    public void setStatusBroadcaster(OrderStatusBroadcastPort statusBroadcaster) {
         this.statusBroadcaster = statusBroadcaster;
     }
 
