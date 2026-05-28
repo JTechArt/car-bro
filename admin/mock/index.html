@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Car-bro Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --navy:#1A237E;--navy-dark:#141a63;--navy-light:#283593;--navy-hover:#1e2d9e;
+  --blue:#1E88E5;--blue-light:#42A5F5;--blue-dark:#1565C0;
+  --green:#2E7D32;--green-light:#43A047;--green-bg:#E8F5E9;
+  --red:#C62828;--red-light:#EF5350;--red-bg:#FFEBEE;
+  --orange:#E65100;--orange-light:#FF7043;--orange-bg:#FFF3E0;
+  --yellow:#F57F17;--yellow-bg:#FFFDE7;
+  --purple:#6A1B9A;--purple-bg:#F3E5F5;
+  --grey:#546e7a;--grey-light:#ECEFF1;--grey-bg:#F5F6FA;
+  --text:#1a2332;--text-secondary:#546e7a;--text-light:#90A4AE;
+  --border:#E0E7EF;--white:#fff;
+  --sidebar-w:240px;
+  --shadow:0 2px 8px rgba(0,0,0,.08);--shadow-md:0 4px 16px rgba(0,0,0,.12);
+}
+body{font-family:'DM Sans',sans-serif;background:var(--grey-bg);color:var(--text);display:flex;height:100vh;overflow:hidden}
+/* SIDEBAR */
+#sidebar{width:var(--sidebar-w);background:var(--navy);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto;overflow-x:hidden}
+#sidebar::-webkit-scrollbar{width:4px}
+#sidebar::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2);border-radius:2px}
+.sb-brand{padding:20px 16px 16px;border-bottom:1px solid rgba(255,255,255,.1);display:flex;align-items:center;gap:10px}
+.sb-brand-icon{width:36px;height:36px;background:var(--blue);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.sb-brand-text{color:#fff;font-weight:700;font-size:15px;line-height:1.2}
+.sb-brand-sub{color:rgba(255,255,255,.5);font-size:11px;font-weight:400}
+.sb-nav{flex:1;padding:12px 0}
+.sb-section{padding:4px 0}
+.sb-item{display:flex;align-items:center;gap:10px;padding:9px 16px;color:rgba(255,255,255,.75);font-size:13.5px;font-weight:500;cursor:pointer;transition:all .15s;position:relative;user-select:none}
+.sb-item:hover{background:rgba(255,255,255,.08);color:#fff}
+.sb-item.active{background:rgba(255,255,255,.15);color:#fff}
+.sb-item.active::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:60%;background:var(--blue-light);border-radius:0 2px 2px 0}
+.sb-item-icon{font-size:15px;width:20px;text-align:center;flex-shrink:0}
+.sb-item-label{flex:1}
+.sb-badge{background:var(--orange-light);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:10px;min-width:18px;text-align:center}
+.sb-badge.blue{background:var(--blue)}
+.sb-sub{padding-left:0;overflow:hidden;max-height:0;transition:max-height .25s ease}
+.sb-sub.open{max-height:120px}
+.sb-sub .sb-item{padding-left:46px;font-size:13px}
+.sb-chevron{font-size:10px;transition:transform .2s;margin-left:auto}
+.sb-chevron.open{transform:rotate(90deg)}
+.sb-divider{height:1px;background:rgba(255,255,255,.1);margin:8px 16px}
+.sb-bottom{padding:12px 16px;border-top:1px solid rgba(255,255,255,.1)}
+.sb-user{display:flex;align-items:center;gap:10px;padding:8px 0}
+.sb-avatar{width:32px;height:32px;background:var(--blue);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px}
+.sb-user-info{flex:1}
+.sb-user-name{color:#fff;font-size:13px;font-weight:600}
+.sb-user-role{color:rgba(255,255,255,.5);font-size:11px}
+.sb-signout{color:rgba(255,255,255,.5);font-size:12px;cursor:pointer;padding:4px 0;display:block;transition:color .15s}
+.sb-signout:hover{color:rgba(255,255,255,.8)}
+/* MAIN */
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{height:56px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:16px;flex-shrink:0}
+.topbar-title{font-size:16px;font-weight:700;color:var(--text)}
+.topbar-sub{font-size:13px;color:var(--text-secondary)}
+.topbar-spacer{flex:1}
+.topbar-time{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--text-secondary)}
+#content{flex:1;overflow-y:auto;padding:24px}
+#content::-webkit-scrollbar{width:6px}
+#content::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+/* PAGES */
+.page{display:none;animation:fadeIn .2s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+/* CARDS */
+.card{background:#fff;border-radius:10px;border:1px solid var(--border);padding:20px;box-shadow:var(--shadow)}
+.card-sm{padding:16px}
+/* STATS ROW */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
+.stat-card{background:#fff;border-radius:10px;border:1px solid var(--border);padding:18px 20px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:4px}
+.stat-card-value{font-size:26px;font-weight:700;line-height:1.1}
+.stat-card-label{font-size:13px;color:var(--text-secondary);font-weight:500}
+.stat-card-icon{font-size:22px;margin-bottom:6px}
+.stat-blue .stat-card-value{color:var(--blue-dark)}
+.stat-green .stat-card-value{color:var(--green)}
+.stat-purple .stat-card-value{color:var(--purple)}
+.stat-orange .stat-card-value{color:var(--orange)}
+/* ALERTS */
+.alerts-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+.alert-card{border-radius:8px;padding:14px 16px;display:flex;align-items:center;gap:12px}
+.alert-yellow{background:var(--yellow-bg);border:1px solid #FFE082}
+.alert-red{background:var(--red-bg);border:1px solid #FFCDD2}
+.alert-icon{font-size:20px}
+.alert-text strong{font-size:14px;font-weight:700;display:block}
+.alert-text span{font-size:12px;color:var(--text-secondary)}
+.alert-action{margin-left:auto;font-size:12px;font-weight:600;color:var(--blue);cursor:pointer;white-space:nowrap}
+.alert-action:hover{text-decoration:underline}
+/* MAP */
+.map-placeholder{background:#CFD8DC;border-radius:10px;height:220px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;margin-bottom:20px;border:1px solid var(--border)}
+.map-label{position:absolute;top:12px;left:14px;font-size:13px;font-weight:600;color:#37474F;background:rgba(255,255,255,.85);padding:4px 10px;border-radius:6px}
+.map-dot{position:absolute;width:12px;height:12px;background:#2E7D32;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 3px rgba(46,125,50,.3)}
+.map-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(100,120,140,.1) 1px,transparent 1px),linear-gradient(90deg,rgba(100,120,140,.1) 1px,transparent 1px);background-size:40px 40px}
+/* TABLES */
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.section-title{font-size:15px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+thead th{text-align:left;padding:10px 14px;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text-secondary);background:#F8FAFC;border-bottom:2px solid var(--border)}
+tbody tr{border-bottom:1px solid #F0F4F8;transition:background .1s;cursor:pointer}
+tbody tr:hover{background:#F0F7FF}
+tbody tr:last-child{border-bottom:none}
+td{padding:11px 14px;vertical-align:middle}
+.mono{font-family:'JetBrains Mono',monospace;font-size:12.5px}
+/* BADGES */
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:11.5px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+.badge-green{background:var(--green-bg);color:var(--green)}
+.badge-red{background:var(--red-bg);color:var(--red-light)}
+.badge-orange{background:var(--orange-bg);color:var(--orange)}
+.badge-yellow{background:var(--yellow-bg);color:var(--yellow)}
+.badge-blue{background:#E3F2FD;color:var(--blue-dark)}
+.badge-purple{background:var(--purple-bg);color:var(--purple)}
+.badge-grey{background:#ECEFF1;color:#546e7a}
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .15s;font-family:'DM Sans',sans-serif}
+.btn-primary{background:var(--blue);color:#fff}
+.btn-primary:hover{background:var(--blue-dark)}
+.btn-green{background:var(--green-light);color:#fff}
+.btn-green:hover{background:var(--green)}
+.btn-red{background:var(--red-light);color:#fff}
+.btn-red:hover{background:var(--red)}
+.btn-orange{background:var(--orange-light);color:#fff}
+.btn-orange:hover{background:var(--orange)}
+.btn-ghost{background:transparent;color:var(--text-secondary);border:1px solid var(--border)}
+.btn-ghost:hover{background:var(--grey-light);color:var(--text)}
+.btn-sm{padding:5px 12px;font-size:12px}
+/* FILTERS */
+.filter-bar{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.filter-bar select,.filter-bar input{padding:8px 12px;border:1px solid var(--border);border-radius:7px;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--text);background:#fff;outline:none;transition:border-color .15s}
+.filter-bar select:focus,.filter-bar input:focus{border-color:var(--blue)}
+.filter-bar input[type=text]{min-width:220px}
+/* TOAST */
+#toast-container{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.toast{background:#1a2332;color:#fff;padding:12px 18px;border-radius:8px;font-size:13.5px;font-weight:500;box-shadow:var(--shadow-md);display:flex;align-items:center;gap:10px;animation:toastIn .25s ease;min-width:260px}
+.toast-success{border-left:4px solid var(--green-light)}
+.toast-error{border-left:4px solid var(--red-light)}
+.toast-info{border-left:4px solid var(--blue-light)}
+@keyframes toastIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1000;display:flex;align-items:center;justify-content:center;animation:fadeIn .15s ease}
+.modal{background:#fff;border-radius:12px;padding:28px;min-width:440px;box-shadow:0 20px 60px rgba(0,0,0,.2);max-height:90vh;overflow-y:auto}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.modal-title{font-size:17px;font-weight:700}
+.modal-close{width:28px;height:28px;background:var(--grey-light);border:none;border-radius:6px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center}
+.modal-close:hover{background:var(--border)}
+.form-group{margin-bottom:14px}
+.form-label{display:block;font-size:13px;font-weight:600;margin-bottom:5px;color:var(--text)}
+.form-input{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:7px;font-size:13.5px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .15s}
+.form-input:focus{border-color:var(--blue)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modal-footer{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;padding-top:16px;border-top:1px solid var(--border)}
+/* DETAIL PAGES */
+.detail-header{display:flex;align-items:center;gap:16px;margin-bottom:24px}
+.back-btn{background:var(--grey-light);border:1px solid var(--border);border-radius:7px;padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;color:var(--text-secondary);transition:all .15s}
+.back-btn:hover{background:var(--border);color:var(--text)}
+.detail-title{font-size:22px;font-weight:700}
+.detail-sub{font-size:14px;color:var(--text-secondary);margin-top:2px}
+.detail-actions{display:flex;gap:10px;margin-left:auto}
+/* TABS */
+.tabs{display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:20px}
+.tab{padding:10px 20px;font-size:13.5px;font-weight:600;color:var(--text-secondary);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .15s}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--blue);border-bottom-color:var(--blue)}
+/* STATS MINI ROW */
+.mini-stats{display:flex;gap:20px;margin-bottom:20px}
+.mini-stat{background:#fff;border:1px solid var(--border);border-radius:8px;padding:14px 18px;text-align:center;flex:1}
+.mini-stat-val{font-size:20px;font-weight:700;color:var(--text)}
+.mini-stat-label{font-size:12px;color:var(--text-secondary);margin-top:2px}
+/* TIMELINE */
+.timeline{display:flex;align-items:flex-start;gap:0;margin:20px 0}
+.tl-step{flex:1;display:flex;flex-direction:column;align-items:center;position:relative}
+.tl-step:not(:last-child)::after{content:'';position:absolute;top:14px;left:50%;width:100%;height:2px;background:var(--border)}
+.tl-step.done:not(:last-child)::after{background:var(--green-light)}
+.tl-dot{width:28px;height:28px;border-radius:50%;background:var(--grey-light);border:2px solid var(--border);z-index:1;display:flex;align-items:center;justify-content:center;font-size:12px}
+.tl-step.done .tl-dot{background:var(--green-light);border-color:var(--green);color:#fff}
+.tl-label{font-size:11.5px;font-weight:600;margin-top:6px;text-align:center;color:var(--text-secondary)}
+.tl-step.done .tl-label{color:var(--text)}
+.tl-time{font-size:11px;color:var(--text-light);font-family:'JetBrains Mono',monospace}
+/* TWO-COL */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.info-card{background:#fff;border:1px solid var(--border);border-radius:10px;padding:18px}
+.info-card-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-secondary);margin-bottom:12px}
+.info-row{display:flex;justify-content:space-between;padding:5px 0;font-size:13.5px}
+.info-row+.info-row{border-top:1px solid #F0F4F8}
+.info-label{color:var(--text-secondary)}
+.info-val{font-weight:500;color:var(--text)}
+/* CHAT */
+.chat-layout{display:grid;grid-template-columns:280px 1fr;height:calc(100vh - 56px - 48px);gap:0;background:#fff;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.chat-list{border-right:1px solid var(--border);overflow-y:auto}
+.chat-list-header{padding:14px 16px;border-bottom:1px solid var(--border);font-size:14px;font-weight:700}
+.chat-item{padding:12px 16px;border-bottom:1px solid #F0F4F8;cursor:pointer;transition:background .1s;display:flex;gap:10px;align-items:flex-start}
+.chat-item:hover,.chat-item.active{background:#F0F7FF}
+.chat-avatar{width:38px;height:38px;background:var(--blue);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:14px;flex-shrink:0}
+.chat-meta{flex:1;min-width:0}
+.chat-name{font-size:13.5px;font-weight:600;display:flex;justify-content:space-between}
+.chat-preview{font-size:12px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.chat-time{font-size:11px;color:var(--text-light)}
+.chat-unread{background:var(--blue);color:#fff;border-radius:50%;width:18px;height:18px;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:2px;flex-shrink:0}
+.chat-panel{display:flex;flex-direction:column}
+.chat-header{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px}
+.chat-notice{background:#FFF8E1;border-bottom:1px solid #FFE082;padding:8px 18px;font-size:12.5px;color:#6D4C41;display:flex;align-items:center;gap:6px}
+.chat-messages{flex:1;overflow-y:auto;padding:16px 18px;display:flex;flex-direction:column;gap:12px;background:#FAFBFC}
+.msg{max-width:70%;padding:10px 14px;border-radius:10px;font-size:13.5px;line-height:1.5}
+.msg-client{background:#fff;border:1px solid var(--border);border-radius:10px 10px 10px 2px;align-self:flex-start}
+.msg-admin{background:var(--blue);color:#fff;border-radius:10px 10px 2px 10px;align-self:flex-end}
+.msg-meta{font-size:11px;color:var(--text-light);margin-top:3px}
+.msg-admin .msg-meta{color:rgba(255,255,255,.65)}
+.chat-input-row{padding:12px 16px;border-top:1px solid var(--border);display:flex;gap:8px;background:#fff}
+.chat-input{flex:1;padding:9px 14px;border:1px solid var(--border);border-radius:7px;font-size:13.5px;font-family:'DM Sans',sans-serif;outline:none}
+.chat-input:focus{border-color:var(--blue)}
+/* CHARTS */
+.charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.chart-card{background:#fff;border:1px solid var(--border);border-radius:10px;padding:20px}
+.chart-title{font-size:14px;font-weight:700;margin-bottom:16px;color:var(--text)}
+.bar-chart{display:flex;align-items:flex-end;gap:8px;height:140px;padding-bottom:24px;position:relative}
+.bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%}
+.bar{width:100%;border-radius:4px 4px 0 0;transition:opacity .2s;cursor:pointer;position:relative;bottom:0;background:var(--blue)}
+.bar:hover{opacity:.85}
+.bar-label{font-size:10.5px;color:var(--text-secondary);white-space:nowrap;position:absolute;bottom:-20px;font-weight:500}
+.bar-val{position:absolute;top:-18px;font-size:10px;font-weight:600;color:var(--text-secondary);white-space:nowrap}
+/* SVG line chart */
+.line-chart{position:relative;height:140px}
+.line-chart svg{width:100%;height:100%}
+/* PIE fake */
+.pie-chart{display:flex;align-items:center;gap:20px}
+.pie-visual{width:120px;height:120px;border-radius:50%;background:conic-gradient(var(--blue) 0% 60%,var(--green-light) 60% 85%,var(--purple) 85% 100%);flex-shrink:0}
+.pie-legend{display:flex;flex-direction:column;gap:8px}
+.pie-item{display:flex;align-items:center;gap:8px;font-size:13px}
+.pie-dot{width:12px;height:12px;border-radius:3px;flex-shrink:0}
+/* TOGGLE */
+.toggle{width:40px;height:22px;background:#CBD5E1;border-radius:11px;cursor:pointer;position:relative;transition:background .2s;flex-shrink:0}
+.toggle.on{background:var(--green-light)}
+.toggle::after{content:'';position:absolute;width:16px;height:16px;background:#fff;border-radius:50%;top:3px;left:3px;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.toggle.on::after{transform:translateX(18px)}
+/* FILTER TABS */
+.filter-tabs{display:flex;gap:4px;margin-bottom:16px}
+.ftab{padding:7px 16px;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:#fff;color:var(--text-secondary);transition:all .15s}
+.ftab:hover{border-color:var(--blue);color:var(--blue)}
+.ftab.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+/* CHECKBOX */
+input[type=checkbox]{width:15px;height:15px;cursor:pointer;accent-color:var(--blue)}
+/* EVIDENCE */
+.evidence-grid{display:flex;gap:12px;margin:12px 0}
+.evidence-thumb{width:100px;height:80px;background:#ECEFF1;border-radius:8px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--text-secondary);font-size:12px;font-weight:600;cursor:pointer;transition:background .15s}
+.evidence-thumb:hover{background:#CFD8DC}
+/* ACTIONS SIDEBAR */
+.detail-layout{display:grid;grid-template-columns:1fr 280px;gap:16px}
+.actions-panel{background:#fff;border:1px solid var(--border);border-radius:10px;padding:18px;height:fit-content}
+.actions-title{font-size:13px;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.05em;margin-bottom:14px}
+.action-btn-full{display:flex;width:100%;padding:10px 14px;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:#fff;color:var(--text);margin-bottom:8px;transition:all .15s;font-family:'DM Sans',sans-serif;align-items:center;gap:8px}
+.action-btn-full:hover{background:var(--grey-light)}
+.action-btn-full.danger{color:var(--red-light);border-color:#FFCDD2}
+.action-btn-full.danger:hover{background:var(--red-bg)}
+/* NOTE AREA */
+textarea.form-input{resize:vertical;min-height:90px}
+/* INLINE EDIT */
+.inline-edit-input{padding:5px 8px;border:1px solid var(--blue);border-radius:5px;font-size:13px;font-family:'DM Sans',sans-serif;width:90px;outline:none}
+.inline-edit-btns{display:flex;gap:4px;margin-left:6px}
+.inline-save{background:var(--green-light);color:#fff;border:none;padding:4px 10px;border-radius:5px;font-size:12px;font-weight:600;cursor:pointer}
+.inline-cancel{background:var(--grey-light);color:var(--text-secondary);border:none;padding:4px 10px;border-radius:5px;font-size:12px;font-weight:600;cursor:pointer}
+/* PHOTO THUMB */
+.photo-thumb{width:48px;height:40px;background:#ECEFF1;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--text-secondary);border:1px solid var(--border)}
+/* LINK */
+.link{color:var(--blue);cursor:pointer;font-weight:600}
+.link:hover{text-decoration:underline}
+/* EMPTY */
+.empty-state{text-align:center;padding:40px 0;color:var(--text-secondary);font-size:14px}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav id="sidebar">
+  <div class="sb-brand">
+    <div class="sb-brand-icon">🚗</div>
+    <div>
+      <div class="sb-brand-text">Car-bro Admin</div>
+      <div class="sb-brand-sub">Operations Panel</div>
+    </div>
+  </div>
+  <div class="sb-nav">
+    <div class="sb-item active" onclick="nav('dashboard')">
+      <span class="sb-item-icon">📊</span>
+      <span class="sb-item-label">Dashboard</span>
+    </div>
+    <div class="sb-item" onclick="toggleWashers(this)">
+      <span class="sb-item-icon">👷</span>
+      <span class="sb-item-label">Washers</span>
+      <span class="sb-badge blue">3</span>
+      <span class="sb-chevron" id="washer-chevron">›</span>
+    </div>
+    <div class="sb-sub" id="washer-sub">
+      <div class="sb-item" onclick="nav('approval-queue')">
+        <span class="sb-item-label">Approval Queue</span>
+        <span class="sb-badge">3</span>
+      </div>
+      <div class="sb-item" onclick="nav('all-washers')">
+        <span class="sb-item-label">All Washers</span>
+      </div>
+    </div>
+    <div class="sb-item" onclick="nav('orders')">
+      <span class="sb-item-icon">📋</span>
+      <span class="sb-item-label">Orders</span>
+    </div>
+    <div class="sb-item" onclick="nav('disputes')">
+      <span class="sb-item-icon">⚠️</span>
+      <span class="sb-item-label">Disputes</span>
+      <span class="sb-badge">2</span>
+    </div>
+    <div class="sb-item" onclick="nav('clients')">
+      <span class="sb-item-icon">👤</span>
+      <span class="sb-item-label">Clients</span>
+    </div>
+    <div class="sb-divider"></div>
+    <div class="sb-item" onclick="nav('support')">
+      <span class="sb-item-icon">💬</span>
+      <span class="sb-item-label">Support</span>
+      <span class="sb-badge">5</span>
+    </div>
+    <div class="sb-item" onclick="nav('worker-chats')">
+      <span class="sb-item-icon">📱</span>
+      <span class="sb-item-label">Worker Chats</span>
+      <span class="sb-badge">2</span>
+    </div>
+    <div class="sb-divider"></div>
+    <div class="sb-item" onclick="nav('services')">
+      <span class="sb-item-icon">🛠️</span>
+      <span class="sb-item-label">Services</span>
+    </div>
+    <div class="sb-item" onclick="nav('payouts')">
+      <span class="sb-item-icon">💰</span>
+      <span class="sb-item-label">Payouts</span>
+    </div>
+    <div class="sb-item" onclick="nav('promo-codes')">
+      <span class="sb-item-icon">🎟️</span>
+      <span class="sb-item-label">Promo Codes</span>
+    </div>
+    <div class="sb-item" onclick="nav('analytics')">
+      <span class="sb-item-icon">📈</span>
+      <span class="sb-item-label">Analytics</span>
+    </div>
+    <div class="sb-item" onclick="nav('config')">
+      <span class="sb-item-icon">⚙️</span>
+      <span class="sb-item-label">System Config</span>
+    </div>
+  </div>
+  <div class="sb-bottom">
+    <div class="sb-user">
+      <div class="sb-avatar">N</div>
+      <div class="sb-user-info">
+        <div class="sb-user-name">Narek G.</div>
+        <div class="sb-user-role">Administrator</div>
+      </div>
+    </div>
+    <span class="sb-signout" onclick="toast('Signed out','info')">Sign Out →</span>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div id="main">
+  <div class="topbar">
+    <div>
+      <div class="topbar-title" id="topbar-title">Dashboard</div>
+    </div>
+    <div class="topbar-spacer"></div>
+    <div class="topbar-time" id="clock"></div>
+  </div>
+  <div id="content">
+
+    <!-- PAGE: DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="stats-row">
+        <div class="stat-card stat-blue">
+          <div class="stat-card-icon">📋</div>
+          <div class="stat-card-value">12</div>
+          <div class="stat-card-label">Active Orders</div>
+        </div>
+        <div class="stat-card stat-green">
+          <div class="stat-card-icon">👷</div>
+          <div class="stat-card-value">8</div>
+          <div class="stat-card-label">Online Workers</div>
+        </div>
+        <div class="stat-card stat-purple">
+          <div class="stat-card-icon">💰</div>
+          <div class="stat-card-value">284,500</div>
+          <div class="stat-card-label">AMD Revenue Today</div>
+        </div>
+        <div class="stat-card stat-orange">
+          <div class="stat-card-icon">⚠️</div>
+          <div class="stat-card-value">2</div>
+          <div class="stat-card-label">Open Disputes</div>
+        </div>
+      </div>
+      <div class="alerts-row">
+        <div class="alert-card alert-yellow">
+          <div class="alert-icon">📥</div>
+          <div class="alert-text"><strong>3 Pending Approvals</strong><span>New washer applications awaiting review</span></div>
+          <div class="alert-action" onclick="nav('approval-queue')">Review →</div>
+        </div>
+        <div class="alert-card alert-red">
+          <div class="alert-icon">🔴</div>
+          <div class="alert-text"><strong>1 Auto-Offlined Worker</strong><span>Gevorg Simonyan — exceeded threshold</span></div>
+          <div class="alert-action" onclick="nav('all-washers')">View →</div>
+        </div>
+      </div>
+      <div class="map-placeholder">
+        <div class="map-grid"></div>
+        <div class="map-label">🗺 Live Worker Map — Yerevan</div>
+        <div class="map-dot" style="top:30%;left:25%"></div>
+        <div class="map-dot" style="top:45%;left:40%"></div>
+        <div class="map-dot" style="top:55%;left:55%"></div>
+        <div class="map-dot" style="top:35%;left:65%"></div>
+        <div class="map-dot" style="top:60%;left:30%"></div>
+        <div class="map-dot" style="top:25%;left:50%"></div>
+        <div class="map-dot" style="top:70%;left:70%"></div>
+        <div class="map-dot" style="top:50%;left:80%"></div>
+      </div>
+      <div class="card" style="padding:0">
+        <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+          <div class="section-title">Recent Orders</div>
+          <button class="btn btn-ghost btn-sm" onclick="nav('orders')">View All →</button>
+        </div>
+        <table>
+          <thead><tr><th>Order ID</th><th>Client</th><th>Worker</th><th>Service</th><th>Status</th><th>Amount</th><th>Time</th></tr></thead>
+          <tbody>
+            <tr onclick="nav('order-detail')"><td class="mono">CB-2851</td><td>Ani Petrosyan</td><td>Armen K.</td><td>Standard Wash</td><td><span class="badge badge-blue">IN PROGRESS</span></td><td>AMD 5,500</td><td>4 min ago</td></tr>
+            <tr onclick="nav('order-detail')"><td class="mono">CB-2850</td><td>Davit Harutyunyan</td><td>Naira M.</td><td>Full Detail</td><td><span class="badge badge-green">COMPLETED</span></td><td>AMD 12,000</td><td>18 min ago</td></tr>
+            <tr onclick="nav('order-detail')"><td class="mono">CB-2849</td><td>Lilit Sargsyan</td><td>Hovhannes P.</td><td>Interior Wipe</td><td><span class="badge badge-orange">EN ROUTE</span></td><td>AMD 3,500</td><td>22 min ago</td></tr>
+            <tr onclick="nav('order-detail')"><td class="mono">CB-2848</td><td>Tigran Mkrtchyan</td><td>Armen K.</td><td>Standard Wash</td><td><span class="badge badge-green">COMPLETED</span></td><td>AMD 5,500</td><td>41 min ago</td></tr>
+            <tr onclick="nav('order-detail')"><td class="mono">CB-2847</td><td>Mariam Avetisyan</td><td>Suren H.</td><td>Premium Wash</td><td><span class="badge badge-red">DISPUTED</span></td><td>AMD 8,000</td><td>1 hr ago</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PAGE: APPROVAL QUEUE -->
+    <div class="page" id="page-approval-queue">
+      <div class="card" style="padding:0">
+        <div style="padding:16px 20px;border-bottom:1px solid var(--border)">
+          <div class="section-title">Washer Approval Queue</div>
+          <div style="font-size:13px;color:var(--text-secondary);margin-top:2px">New applications requiring identity verification</div>
+        </div>
+        <table id="approval-table">
+          <thead><tr><th>Name</th><th>Phone</th><th>Submitted</th><th>ID Photo</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr id="app-1"><td><strong>Vagharshak Poghosyan</strong></td><td class="mono">+374 99 123 456</td><td>Today, 08:14</td><td><div class="photo-thumb">ID</div></td><td><button class="btn btn-green btn-sm" style="margin-right:6px" onclick="approveRow('app-1','Vagharshak Poghosyan')">✓ Approve</button><button class="btn btn-red btn-sm" onclick="rejectRow('app-1','Vagharshak Poghosyan')">✕ Reject</button></td></tr>
+            <tr id="app-2"><td><strong>Kristine Davtyan</strong></td><td class="mono">+374 77 654 321</td><td>Today, 09:02</td><td><div class="photo-thumb">ID</div></td><td><button class="btn btn-green btn-sm" style="margin-right:6px" onclick="approveRow('app-2','Kristine Davtyan')">✓ Approve</button><button class="btn btn-red btn-sm" onclick="rejectRow('app-2','Kristine Davtyan')">✕ Reject</button></td></tr>
+            <tr id="app-3"><td><strong>Artur Baghdasaryan</strong></td><td class="mono">+374 55 987 654</td><td>Yesterday, 17:45</td><td><div class="photo-thumb">ID</div></td><td><button class="btn btn-green btn-sm" style="margin-right:6px" onclick="approveRow('app-3','Artur Baghdasaryan')">✓ Approve</button><button class="btn btn-red btn-sm" onclick="rejectRow('app-3','Artur Baghdasaryan')">✕ Reject</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PAGE: ALL WASHERS -->
+    <div class="page" id="page-all-washers">
+      <div class="filter-bar">
+        <input type="text" placeholder="Search by name or phone…" style="flex:1;max-width:300px">
+        <select><option>All Status</option><option>Active</option><option>Suspended</option><option>Pending</option></select>
+        <button class="btn btn-primary btn-sm" style="margin-left:auto">+ Add Washer</button>
+      </div>
+      <div class="card" style="padding:0">
+        <table>
+          <thead><tr><th>Name</th><th>Phone</th><th>Status</th><th>Rating</th><th>Jobs</th><th>Strikes</th><th>Joined</th></tr></thead>
+          <tbody>
+            <tr onclick="nav('worker-detail')"><td><strong>Armen Khachatryan</strong></td><td class="mono">+374 91 234 567</td><td><span class="badge badge-green">ACTIVE</span></td><td>⭐ 4.7</td><td>127</td><td>0</td><td>Mar 2, 2025</td></tr>
+            <tr onclick="nav('worker-detail')"><td><strong>Naira Mkrtchyan</strong></td><td class="mono">+374 96 345 678</td><td><span class="badge badge-green">ACTIVE</span></td><td>⭐ 4.9</td><td>89</td><td>0</td><td>Apr 10, 2025</td></tr>
+            <tr onclick="nav('worker-detail')"><td><strong>Hovhannes Petrosyan</strong></td><td class="mono">+374 93 456 789</td><td><span class="badge badge-green">ACTIVE</span></td><td>⭐ 4.5</td><td>54</td><td>1</td><td>Apr 22, 2025</td></tr>
+            <tr onclick="nav('worker-detail')"><td><strong>Suren Harutyunyan</strong></td><td class="mono">+374 98 567 890</td><td><span class="badge badge-green">ACTIVE</span></td><td>⭐ 4.6</td><td>71</td><td>0</td><td>Mar 18, 2025</td></tr>
+            <tr onclick="nav('worker-detail')"><td><strong>Mariam Sargsyan</strong></td><td class="mono">+374 77 678 901</td><td><span class="badge badge-green">ACTIVE</span></td><td>⭐ 4.8</td><td>43</td><td>0</td><td>May 1, 2025</td></tr>
+            <tr onclick="nav('worker-detail')"><td><strong>Gevorg Simonyan</strong></td><td class="mono">+374 55 789 012</td><td><span class="badge badge-red">SUSPENDED</span></td><td>⭐ 3.2</td><td>18</td><td>3</td><td>May 5, 2025</td></tr>
+            <tr onclick="nav('worker-detail')"><td><strong>Ani Grigoryan</strong></td><td class="mono">+374 91 890 123</td><td><span class="badge badge-green">ACTIVE</span></td><td>⭐ 4.4</td><td>32</td><td>1</td><td>May 12, 2025</td></tr>
+            <tr onclick="nav('worker-detail')"><td><strong>Tigran Avetisyan</strong></td><td class="mono">+374 96 901 234</td><td><span class="badge badge-yellow">PENDING</span></td><td>—</td><td>0</td><td>—</td><td>May 27, 2025</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PAGE: WORKER DETAIL -->
+    <div class="page" id="page-worker-detail">
+      <div class="detail-header">
+        <button class="back-btn" onclick="nav('all-washers')">← All Washers</button>
+        <div>
+          <div class="detail-title">Armen Khachatryan <span class="badge badge-green" style="vertical-align:middle;font-size:13px">ACTIVE</span></div>
+          <div class="detail-sub">+374 91 234 567 · Joined March 2, 2025</div>
+        </div>
+        <div class="detail-actions">
+          <button class="btn btn-ghost" onclick="toast('Message sent to worker','info')">💬 Message Worker</button>
+          <button class="btn btn-red btn-sm" onclick="toast('Worker suspended','error')">Suspend</button>
+        </div>
+      </div>
+      <div class="detail-layout">
+        <div>
+          <div class="mini-stats">
+            <div class="mini-stat"><div class="mini-stat-val">127</div><div class="mini-stat-label">Total Jobs</div></div>
+            <div class="mini-stat"><div class="mini-stat-val">4.7 ⭐</div><div class="mini-stat-label">Avg Rating</div></div>
+            <div class="mini-stat"><div class="mini-stat-val">0</div><div class="mini-stat-label">Strikes</div></div>
+            <div class="mini-stat"><div class="mini-stat-val">45,200</div><div class="mini-stat-label">AMD Earned</div></div>
+          </div>
+          <div class="card card-sm" style="margin-bottom:16px">
+            <div style="font-size:13px;font-weight:700;color:var(--text-secondary);margin-bottom:8px">EQUIPMENT ASSIGNED</div>
+            <div style="font-size:14px">🛵 Moped #3 &nbsp;·&nbsp; 🧹 Cleaning Kit #7 &nbsp;·&nbsp; 💧 Water Tank</div>
+          </div>
+          <div class="tabs">
+            <div class="tab active" onclick="workerTab(this,'wt-orders')">Orders</div>
+            <div class="tab" onclick="workerTab(this,'wt-reviews')">Reviews</div>
+            <div class="tab" onclick="workerTab(this,'wt-disputes')">Disputes</div>
+          </div>
+          <div id="wt-orders">
+            <div class="card" style="padding:0">
+              <table><thead><tr><th>Order ID</th><th>Client</th><th>Service</th><th>Status</th><th>Amount</th><th>Date</th></tr></thead>
+              <tbody>
+                <tr onclick="nav('order-detail')"><td class="mono">CB-2848</td><td>Tigran M.</td><td>Standard Wash</td><td><span class="badge badge-green">COMPLETED</span></td><td>AMD 5,500</td><td>May 28</td></tr>
+                <tr onclick="nav('order-detail')"><td class="mono">CB-2844</td><td>Lilit S.</td><td>Full Detail</td><td><span class="badge badge-green">COMPLETED</span></td><td>AMD 12,000</td><td>May 27</td></tr>
+                <tr onclick="nav('order-detail')"><td class="mono">CB-2839</td><td>Davit H.</td><td>Standard Wash</td><td><span class="badge badge-green">COMPLETED</span></td><td>AMD 5,500</td><td>May 26</td></tr>
+                <tr onclick="nav('order-detail')"><td class="mono">CB-2831</td><td>Ani P.</td><td>Interior Wipe</td><td><span class="badge badge-red">DISPUTED</span></td><td>AMD 3,500</td><td>May 25</td></tr>
+                <tr onclick="nav('order-detail')"><td class="mono">CB-2822</td><td>Mariam A.</td><td>Premium Wash</td><td><span class="badge badge-green">COMPLETED</span></td><td>AMD 8,000</td><td>May 24</td></tr>
+              </tbody></table>
+            </div>
+          </div>
+          <div id="wt-reviews" style="display:none">
+            <div class="card">
+              <div style="display:flex;flex-direction:column;gap:12px">
+                <div style="padding-bottom:12px;border-bottom:1px solid var(--border)"><div style="display:flex;gap:8px;align-items:center;margin-bottom:4px"><strong>Tigran M.</strong><span style="color:gold">★★★★★</span><span style="font-size:12px;color:var(--text-secondary)">May 28</span></div><div style="font-size:13.5px">Very thorough and professional. Car looks brand new!</div></div>
+                <div style="padding-bottom:12px;border-bottom:1px solid var(--border)"><div style="display:flex;gap:8px;align-items:center;margin-bottom:4px"><strong>Davit H.</strong><span style="color:gold">★★★★</span><span style="font-size:12px;color:var(--text-secondary)">May 26</span></div><div style="font-size:13.5px">Good service, arrived on time.</div></div>
+                <div><div style="display:flex;gap:8px;align-items:center;margin-bottom:4px"><strong>Mariam A.</strong><span style="color:gold">★★★★★</span><span style="font-size:12px;color:var(--text-secondary)">May 24</span></div><div style="font-size:13.5px">Excellent! Highly recommend.</div></div>
+              </div>
+            </div>
+          </div>
+          <div id="wt-disputes" style="display:none">
+            <div class="card" style="padding:0">
+              <table><thead><tr><th>Dispute ID</th><th>Order</th><th>Reason</th><th>Status</th><th>Date</th></tr></thead>
+              <tbody>
+                <tr onclick="nav('dispute-detail')"><td class="mono">D-0234</td><td class="mono link">CB-2831</td><td>Scratch/Damage</td><td><span class="badge badge-orange">OPEN</span></td><td>May 25</td></tr>
+              </tbody></table>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="actions-panel">
+            <div class="actions-title">Worker Actions</div>
+            <button class="action-btn-full danger" onclick="toast('Worker suspended','error')">🚫 Suspend Worker</button>
+            <button class="action-btn-full" onclick="toast('Strikes cleared','success')">✓ Clear Strikes</button>
+            <button class="action-btn-full" onclick="document.getElementById('note-area').style.display='block'">📝 Add Note</button>
+            <div id="note-area" style="display:none;margin-top:10px">
+              <textarea class="form-input" placeholder="Internal note…"></textarea>
+              <button class="btn btn-primary btn-sm" style="margin-top:8px;width:100%" onclick="toast('Note saved','success');document.getElementById('note-area').style.display='none'">Save Note</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE: ORDERS -->
+    <div class="page" id="page-orders">
+      <div class="filter-bar">
+        <select><option>All Status</option><option>Pending</option><option>Assigned</option><option>En Route</option><option>In Progress</option><option>Completed</option><option>Cancelled</option><option>Disputed</option></select>
+        <input type="date" value="2025-05-28" style="font-family:inherit">
+        <input type="date" value="2025-05-28" style="font-family:inherit">
+        <input type="text" placeholder="Search order ID or client…">
+      </div>
+      <div class="card" style="padding:0">
+        <table>
+          <thead><tr><th>Order ID</th><th>Client</th><th>Worker</th><th>Service</th><th>Status</th><th>Amount</th><th>Mode</th><th>Date</th></tr></thead>
+          <tbody>
+            <tr onclick="nav('order-detail')"><td class="mono">CB-2851</td><td>Ani Petrosyan</td><td>Armen K.</td><td>Standard Wash</td><td><span class="badge badge-blue">IN PROGRESS</span></td><td>AMD 5,500</td><td><span class="badge badge-green">AUTO</span></td><td>May 28</td></tr>
+            <tr onclick="nav('order-detail')"><td class="mono">CB-2850</td><td>Davit Harutyunyan</td><td>Naira M.</td><td>Full Detail</td><td><span class="badge badge-green">COMPLETED</span></td><td>AMD 12,000</td><td><span class="badge badge-blue">BROADCAST</span></td><td>May 28</td></tr>
+            <tr onclick="nav('order-detail')"><td class="mono">CB-2849</td><td>Lilit Sargsyan</td><td>Hovhannes P.</td><td>Interior Wipe</td><td><span class="badge badge-orange">EN ROUTE</span></td><td>AMD 3,500</td><td><span class="badge badge-green">AUTO</span></td><td>May 28</td></tr>
+            <tr onclick="nav('order-detail')"><td class="mono">CB-2848</td><td>Tigran Mkrtchyan</td><td>Armen K.</td><td>Standard Wash</td><td><span class="badge badge-green">COMPLETED</span></td><td>AMD 5,500</td><td><span class="badge badge-purple">PICK</span></td><td>May 28</td></tr>
+            <tr onclick="nav('order-detail')"><td class="mono">CB-2847</td><td>Mariam Avetisyan</td><td>Suren H.</td><td>Premium Wash</td><td><span class="badge badge-red">DISPUTED</span></td><td>AMD 8,000</td><td><span class="badge badge-green">AUTO</span></td><td>May 27</td></tr>
+            <tr onclick="nav('order-detail')"><td class="mono">CB-2846</td><td>Nare Hovhannisyan</td><td>Mariam S.</td><td>Standard Wash</td><td><span class="badge badge-green">COMPLETED</span></td><td>AMD 5,500</td><td><span class="badge badge-blue">BROADCAST</span></td><td>May 27</td></tr>
+            <tr onclick="nav('order-detail')"><td class="mono">CB-2845</td><td>Vardan Grigoryan</td><td>Ani G.</td><td>Full Detail</td><td><span class="badge badge-grey">CANCELLED</span></td><td>AMD 0</td><td><span class="badge badge-green">AUTO</span></td><td>May 27</td></tr>
+            <tr onclick="nav('order-detail')"><td class="mono">CB-2844</td><td>Kristine Avagyan</td><td>Armen K.</td><td>Full Detail</td><td><span class="badge badge-green">COMPLETED</span></td><td>AMD 12,000</td><td><span class="badge badge-purple">PICK</span></td><td>May 27</td></tr>
+            <tr onclick="nav('order-detail')"><td class="mono">CB-2843</td><td>Aram Muradyan</td><td>Suren H.</td><td>Interior Wipe</td><td><span class="badge badge-green">COMPLETED</span></td><td>AMD 3,500</td><td><span class="badge badge-green">AUTO</span></td><td>May 26</td></tr>
+            <tr onclick="nav('order-detail')"><td class="mono">CB-2842</td><td>Silva Karapetyan</td><td>Hovhannes P.</td><td>Premium Wash</td><td><span class="badge badge-green">COMPLETED</span></td><td>AMD 8,000</td><td><span class="badge badge-blue">BROADCAST</span></td><td>May 26</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PAGE: ORDER DETAIL -->
+    <div class="page" id="page-order-detail">
+      <div class="detail-header">
+        <button class="back-btn" onclick="nav('orders')">← Orders</button>
+        <div>
+          <div class="detail-title">Order <span class="mono">#CB-2847</span> <span class="badge badge-green" style="vertical-align:middle;font-size:13px">COMPLETED</span></div>
+          <div class="detail-sub">May 28, 2025 · AMD 5,500</div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <div style="font-size:13px;font-weight:700;color:var(--text-secondary);margin-bottom:12px">ORDER TIMELINE</div>
+        <div class="timeline">
+          <div class="tl-step done"><div class="tl-dot">✓</div><div class="tl-label">Pending</div><div class="tl-time">09:12</div></div>
+          <div class="tl-step done"><div class="tl-dot">✓</div><div class="tl-label">Assigned</div><div class="tl-time">09:14</div></div>
+          <div class="tl-step done"><div class="tl-dot">✓</div><div class="tl-label">En Route</div><div class="tl-time">09:18</div></div>
+          <div class="tl-step done"><div class="tl-dot">✓</div><div class="tl-label">In Progress</div><div class="tl-time">09:26</div></div>
+          <div class="tl-step done"><div class="tl-dot">✓</div><div class="tl-label">Completed</div><div class="tl-time">09:48</div></div>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="info-card">
+          <div class="info-card-title">Client</div>
+          <div class="info-row"><span class="info-label">Name</span><span class="info-val link" onclick="nav('clients')">Mariam Avetisyan</span></div>
+          <div class="info-row"><span class="info-label">Phone</span><span class="info-val mono">+374 94 111 222</span></div>
+          <div class="info-row"><span class="info-label">Rating Given</span><span class="info-val">★★★★ (4)</span></div>
+          <div class="info-row"><span class="info-label">Address</span><span class="info-val">Mashtots Ave, 45</span></div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-title">Worker</div>
+          <div class="info-row"><span class="info-label">Name</span><span class="info-val link" onclick="nav('worker-detail')">Suren Harutyunyan</span></div>
+          <div class="info-row"><span class="info-label">Phone</span><span class="info-val mono">+374 98 567 890</span></div>
+          <div class="info-row"><span class="info-label">Rating Given</span><span class="info-val">★★★★★ (5)</span></div>
+          <div class="info-row"><span class="info-label">Mode</span><span class="info-val"><span class="badge badge-green">AUTO</span></span></div>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="card card-sm">
+          <div style="font-size:13px;font-weight:700;color:var(--text-secondary);margin-bottom:12px">SERVICE BREAKDOWN</div>
+          <div class="info-row"><span class="info-label">Standard Wash</span><span class="info-val">AMD 5,500</span></div>
+          <div class="info-row"><span class="info-label">Interior Wipe</span><span class="info-val">AMD 1,500</span></div>
+          <div class="info-row"><span class="info-label">Subtotal</span><span class="info-val">AMD 7,000</span></div>
+          <div class="info-row"><span class="info-label" style="color:var(--green)">Promo (WELCOME15)</span><span class="info-val" style="color:var(--green)">−AMD 1,500</span></div>
+          <div class="info-row" style="border-top:2px solid var(--border);padding-top:8px;margin-top:4px"><span class="info-label"><strong>Total Paid</strong></span><span class="info-val"><strong>AMD 5,500</strong></span></div>
+        </div>
+        <div class="card card-sm">
+          <div style="font-size:13px;font-weight:700;color:var(--text-secondary);margin-bottom:12px">REVIEWS</div>
+          <div class="info-row"><span class="info-label">Client → Worker</span><span class="info-val">★★★★ (4 stars)</span></div>
+          <div class="info-row"><span class="info-label">Worker → Client</span><span class="info-val">★★★★★ (5 stars)</span></div>
+        </div>
+      </div>
+      <div class="card card-sm" style="margin-bottom:16px">
+        <div style="font-size:13px;font-weight:700;color:var(--text-secondary);margin-bottom:12px">COMPLETION EVIDENCE</div>
+        <div class="evidence-grid">
+          <div class="evidence-thumb">📷 Photo 1</div>
+          <div class="evidence-thumb">📷 Photo 2</div>
+          <div class="evidence-thumb">🎥 Video 1</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-orange" onclick="toast('Refund issued — AMD 5,500','success')">↩ Issue Refund</button>
+        <button class="btn btn-ghost" onclick="toast('Worker reassignment initiated','info')">🔄 Reassign Worker</button>
+        <button class="btn btn-red" onclick="toast('Order force-cancelled','error')">✕ Force Cancel</button>
+      </div>
+    </div>
+
+    <!-- PAGE: DISPUTES -->
+    <div class="page" id="page-disputes">
+      <div class="filter-tabs">
+        <div class="ftab active" onclick="ftabSwitch(this,event)">OPEN</div>
+        <div class="ftab" onclick="ftabSwitch(this,event)">ESCALATED</div>
+        <div class="ftab" onclick="ftabSwitch(this,event)">RESOLVED</div>
+      </div>
+      <div class="card" style="padding:0">
+        <table>
+          <thead><tr><th>Dispute ID</th><th>Client</th><th>Worker</th><th>Reason</th><th>Date</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr onclick="nav('dispute-detail')"><td class="mono">D-0234</td><td>Ani Petrosyan</td><td>Armen K.</td><td>Scratch/Damage</td><td>May 25</td><td><span class="badge badge-orange">OPEN</span></td></tr>
+            <tr onclick="nav('dispute-detail')"><td class="mono">D-0233</td><td>Vardan Grigoryan</td><td>Suren H.</td><td>Service Incomplete</td><td>May 24</td><td><span class="badge badge-orange">OPEN</span></td></tr>
+            <tr onclick="nav('dispute-detail')"><td class="mono">D-0232</td><td>Nare Hovhannisyan</td><td>Hovhannes P.</td><td>Late Arrival</td><td>May 22</td><td><span class="badge badge-red">ESCALATED</span></td></tr>
+            <tr onclick="nav('dispute-detail')"><td class="mono">D-0231</td><td>Aram Muradyan</td><td>Mariam S.</td><td>Wrong Service</td><td>May 20</td><td><span class="badge badge-green">RESOLVED</span></td></tr>
+            <tr onclick="nav('dispute-detail')"><td class="mono">D-0230</td><td>Silva Karapetyan</td><td>Ani G.</td><td>No Show</td><td>May 18</td><td><span class="badge badge-green">RESOLVED</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PAGE: DISPUTE DETAIL -->
+    <div class="page" id="page-dispute-detail">
+      <div class="detail-header">
+        <button class="back-btn" onclick="nav('disputes')">← Disputes</button>
+        <div>
+          <div class="detail-title">Dispute <span class="mono">#D-0234</span> <span class="badge badge-orange" style="vertical-align:middle;font-size:13px">OPEN</span></div>
+          <div class="detail-sub">Order: <span class="link" onclick="nav('order-detail')">#CB-2831</span> · Submitted May 25, 2025</div>
+        </div>
+      </div>
+      <div class="two-col" style="margin-bottom:16px">
+        <div class="info-card">
+          <div class="info-card-title">Client</div>
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+            <div class="sb-avatar" style="width:40px;height:40px;font-size:15px">A</div>
+            <div><div style="font-weight:700">Ani Petrosyan</div><div style="font-size:13px;color:var(--text-secondary)">⭐ 4.6 · 23 orders</div></div>
+          </div>
+          <div class="info-row"><span class="info-label">Phone</span><span class="info-val mono">+374 95 222 333</span></div>
+          <div class="info-row"><span class="info-label">Disputes Filed</span><span class="info-val">2</span></div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-title">Worker</div>
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+            <div class="sb-avatar" style="width:40px;height:40px;font-size:15px;background:var(--green-light)">A</div>
+            <div><div style="font-weight:700">Armen Khachatryan</div><div style="font-size:13px;color:var(--text-secondary)">⭐ 4.7 · 127 jobs · 0 strikes</div></div>
+          </div>
+          <div class="info-row"><span class="info-label">Phone</span><span class="info-val mono">+374 91 234 567</span></div>
+          <div class="info-row"><span class="info-label">Profile</span><span class="info-val link" onclick="nav('worker-detail')">View Profile</span></div>
+        </div>
+      </div>
+      <div class="card card-sm" style="margin-bottom:16px">
+        <div style="font-size:13px;font-weight:700;color:var(--text-secondary);margin-bottom:8px">DISPUTE REASON: <span style="color:var(--orange)">Scratch/Damage</span></div>
+        <div style="font-size:14px;line-height:1.6;background:#FFF8F0;padding:12px 14px;border-radius:7px;border:1px solid #FFE0B2">"There's a scratch on the door panel that wasn't there before. I have photos of my car from before the service."</div>
+      </div>
+      <div class="card card-sm" style="margin-bottom:16px">
+        <div style="font-size:13px;font-weight:700;color:var(--text-secondary);margin-bottom:10px">EVIDENCE</div>
+        <div class="evidence-grid">
+          <div class="evidence-thumb">📷 Photo 1</div>
+          <div class="evidence-thumb">📷 Photo 2</div>
+          <div class="evidence-thumb">📷 Photo 3</div>
+        </div>
+      </div>
+      <div class="card card-sm" style="margin-bottom:16px">
+        <div style="font-size:13px;font-weight:700;color:var(--text-secondary);margin-bottom:8px">ADMIN RESOLUTION NOTE <span style="color:var(--red-light)">*</span></div>
+        <textarea class="form-input" id="dispute-note" placeholder="Required: describe resolution rationale…"></textarea>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-green" onclick="resolveDispute('client')">✓ Resolve: Client Favor</button>
+        <button class="btn btn-primary" onclick="resolveDispute('worker')">✓ Resolve: Worker Favor</button>
+        <button class="btn btn-orange" onclick="resolveDispute('escalate')">↑ Escalate</button>
+      </div>
+    </div>
+
+    <!-- PAGE: CLIENTS -->
+    <div class="page" id="page-clients">
+      <div class="filter-bar">
+        <input type="text" placeholder="Search by name or phone…" style="flex:1;max-width:300px">
+        <select><option>All Status</option><option>Active</option><option>Suspended</option></select>
+      </div>
+      <div class="card" style="padding:0">
+        <table>
+          <thead><tr><th>Name</th><th>Phone</th><th>Orders</th><th>Rating</th><th>Disputes Filed</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr onclick="nav('client-detail')"><td><strong>Ani Petrosyan</strong></td><td class="mono">+374 95 222 333</td><td>23</td><td>⭐ 4.6</td><td>2</td><td><span class="badge badge-green">ACTIVE</span></td></tr>
+            <tr onclick="nav('client-detail')"><td><strong>Davit Harutyunyan</strong></td><td class="mono">+374 93 333 444</td><td>41</td><td>⭐ 4.9</td><td>0</td><td><span class="badge badge-green">ACTIVE</span></td></tr>
+            <tr onclick="nav('client-detail')"><td><strong>Lilit Sargsyan</strong></td><td class="mono">+374 96 444 555</td><td>12</td><td>⭐ 4.7</td><td>1</td><td><span class="badge badge-green">ACTIVE</span></td></tr>
+            <tr onclick="nav('client-detail')"><td><strong>Tigran Mkrtchyan</strong></td><td class="mono">+374 99 555 666</td><td>8</td><td>⭐ 4.5</td><td>0</td><td><span class="badge badge-green">ACTIVE</span></td></tr>
+            <tr onclick="nav('client-detail')"><td><strong>Mariam Avetisyan</strong></td><td class="mono">+374 94 111 222</td><td>17</td><td>⭐ 4.8</td><td>1</td><td><span class="badge badge-green">ACTIVE</span></td></tr>
+            <tr onclick="nav('client-detail')"><td><strong>Nare Hovhannisyan</strong></td><td class="mono">+374 77 666 777</td><td>5</td><td>⭐ 3.8</td><td>3</td><td><span class="badge badge-red">SUSPENDED</span></td></tr>
+            <tr onclick="nav('client-detail')"><td><strong>Vardan Grigoryan</strong></td><td class="mono">+374 55 777 888</td><td>29</td><td>⭐ 4.7</td><td>0</td><td><span class="badge badge-green">ACTIVE</span></td></tr>
+            <tr onclick="nav('client-detail')"><td><strong>Silva Karapetyan</strong></td><td class="mono">+374 91 888 999</td><td>14</td><td>⭐ 4.6</td><td>1</td><td><span class="badge badge-green">ACTIVE</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PAGE: CLIENT DETAIL -->
+    <div class="page" id="page-client-detail">
+      <div class="detail-header">
+        <button class="back-btn" onclick="nav('clients')">← Clients</button>
+        <div>
+          <div class="detail-title">Ani Petrosyan <span class="badge badge-green" style="vertical-align:middle;font-size:13px">ACTIVE</span></div>
+          <div class="detail-sub">+374 95 222 333 · Member since January 14, 2025</div>
+        </div>
+        <div class="detail-actions">
+          <button class="btn btn-ghost" onclick="toast('Message sent','info')">💬 Message</button>
+          <button class="btn btn-red btn-sm" onclick="toast('Client suspended','error')">Suspend</button>
+        </div>
+      </div>
+      <div class="mini-stats" style="margin-bottom:16px">
+        <div class="mini-stat"><div class="mini-stat-val">23</div><div class="mini-stat-label">Total Orders</div></div>
+        <div class="mini-stat"><div class="mini-stat-val">4.6 ⭐</div><div class="mini-stat-label">Rating</div></div>
+        <div class="mini-stat"><div class="mini-stat-val">2</div><div class="mini-stat-label">Disputes</div></div>
+        <div class="mini-stat"><div class="mini-stat-val">AMD 142,500</div><div class="mini-stat-label">Total Spent</div></div>
+      </div>
+      <div class="card" style="padding:0">
+        <div style="padding:14px 20px;border-bottom:1px solid var(--border)"><div class="section-title">Order History</div></div>
+        <table><thead><tr><th>Order ID</th><th>Service</th><th>Worker</th><th>Status</th><th>Amount</th><th>Date</th></tr></thead>
+        <tbody>
+          <tr onclick="nav('order-detail')"><td class="mono">CB-2851</td><td>Standard Wash</td><td>Armen K.</td><td><span class="badge badge-blue">IN PROGRESS</span></td><td>AMD 5,500</td><td>May 28</td></tr>
+          <tr onclick="nav('order-detail')"><td class="mono">CB-2831</td><td>Interior Wipe</td><td>Armen K.</td><td><span class="badge badge-red">DISPUTED</span></td><td>AMD 3,500</td><td>May 25</td></tr>
+          <tr onclick="nav('order-detail')"><td class="mono">CB-2812</td><td>Standard Wash</td><td>Suren H.</td><td><span class="badge badge-green">COMPLETED</span></td><td>AMD 5,500</td><td>May 20</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+
+    <!-- PAGE: SUPPORT -->
+    <div class="page" id="page-support">
+      <div class="chat-layout">
+        <div class="chat-list">
+          <div class="chat-list-header">Client Support</div>
+          <div class="chat-item active"><div class="chat-avatar">A</div><div class="chat-meta"><div class="chat-name">Ani Petrosyan<span class="chat-time">2m</span></div><div class="chat-preview">I need help with my order…</div></div><div class="chat-unread">3</div></div>
+          <div class="chat-item"><div class="chat-avatar" style="background:#6A1B9A">D</div><div class="chat-meta"><div class="chat-name">Davit H.<span class="chat-time">14m</span></div><div class="chat-preview">When will my washer arrive?</div></div><div class="chat-unread">1</div></div>
+          <div class="chat-item"><div class="chat-avatar" style="background:#2E7D32">L</div><div class="chat-meta"><div class="chat-name">Lilit Sargsyan<span class="chat-time">1h</span></div><div class="chat-preview">Thank you for the help!</div></div></div>
+          <div class="chat-item"><div class="chat-avatar" style="background:#E65100">T</div><div class="chat-meta"><div class="chat-name">Tigran M.<span class="chat-time">2h</span></div><div class="chat-preview">My promo code isn't working</div></div><div class="chat-unread">1</div></div>
+          <div class="chat-item"><div class="chat-avatar" style="background:#C62828">M</div><div class="chat-meta"><div class="chat-name">Mariam A.<span class="chat-time">3h</span></div><div class="chat-preview">How do I reschedule?</div></div></div>
+        </div>
+        <div class="chat-panel">
+          <div class="chat-notice">ℹ️ Clients see you as <strong>Car-bro Support</strong> — your personal name is not visible</div>
+          <div class="chat-header"><div class="sb-avatar" style="width:36px;height:36px;font-size:13px">A</div><div><div style="font-weight:700;font-size:14px">Ani Petrosyan</div><div style="font-size:12px;color:var(--text-secondary)">Order #CB-2851 · Online now</div></div></div>
+          <div class="chat-messages" id="support-msgs">
+            <div style="text-align:center;font-size:11.5px;color:var(--text-light);padding:4px 0">Today, 10:23 AM</div>
+            <div class="msg msg-client"><div>Hi, I need help with my order. The washer hasn't arrived yet and it's been 30 minutes.</div><div class="msg-meta">10:23 AM · Car-bro Support</div></div>
+            <div class="msg msg-admin"><div>Hi Ani! I can see your order #CB-2851. The washer Armen is on his way and is about 5 minutes away. Sorry for the delay!</div><div class="msg-meta">10:25 AM · Car-bro Support</div></div>
+            <div class="msg msg-client"><div>OK thank you! I'll wait a bit more.</div><div class="msg-meta">10:26 AM · Ani Petrosyan</div></div>
+          </div>
+          <div class="chat-input-row">
+            <input class="chat-input" id="support-input" placeholder="Reply as Car-bro Support…" onkeydown="if(event.key==='Enter')sendMsg('support')">
+            <button class="btn btn-primary btn-sm" onclick="sendMsg('support')">Send</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE: WORKER CHATS -->
+    <div class="page" id="page-worker-chats">
+      <div class="chat-layout">
+        <div class="chat-list">
+          <div class="chat-list-header">Worker Chats</div>
+          <div class="chat-item active"><div class="chat-avatar" style="background:var(--green-light)">A</div><div class="chat-meta"><div class="chat-name">Armen K.<span class="chat-time">5m</span></div><div class="chat-preview">OK I'm heading there now</div></div><div class="chat-unread">2</div></div>
+          <div class="chat-item"><div class="chat-avatar" style="background:#2E7D32">N</div><div class="chat-meta"><div class="chat-name">Naira M.<span class="chat-time">45m</span></div><div class="chat-preview">Can I take a break?</div></div></div>
+          <div class="chat-item"><div class="chat-avatar" style="background:#E65100">S</div><div class="chat-meta"><div class="chat-name">Suren H.<span class="chat-time">2h</span></div><div class="chat-preview">Done with the job!</div></div></div>
+        </div>
+        <div class="chat-panel">
+          <div class="chat-notice" style="background:#E3F2FD;border-color:#BBDEFB;color:#1565C0">ℹ️ Workers see your name as <strong>Narek (Admin)</strong></div>
+          <div class="chat-header"><div class="sb-avatar" style="width:36px;height:36px;font-size:13px;background:var(--green-light)">A</div><div><div style="font-weight:700;font-size:14px">Armen Khachatryan</div><div style="font-size:12px;color:var(--text-secondary)">Active · Order #CB-2851 in progress</div></div></div>
+          <div class="chat-messages" id="worker-msgs">
+            <div style="text-align:center;font-size:11.5px;color:var(--text-light);padding:4px 0">Today, 10:15 AM</div>
+            <div class="msg msg-admin"><div>Armen, the client for CB-2851 says you're late. Please confirm your ETA.</div><div class="msg-meta">10:15 AM · Narek (Admin)</div></div>
+            <div class="msg msg-client"><div>OK I'm heading there now, about 5 minutes away. Traffic on Tigranyan St.</div><div class="msg-meta">10:17 AM · Armen K.</div></div>
+          </div>
+          <div class="chat-input-row">
+            <input class="chat-input" id="worker-input" placeholder="Reply as Narek (Admin)…" onkeydown="if(event.key==='Enter')sendMsg('worker')">
+            <button class="btn btn-primary btn-sm" onclick="sendMsg('worker')">Send</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE: SERVICES -->
+    <div class="page" id="page-services">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:14px">
+        <button class="btn btn-primary" onclick="showModal('add-service-modal')">+ Add Service</button>
+      </div>
+      <div class="card" style="padding:0">
+        <table>
+          <thead><tr><th>Service Name</th><th>Type</th><th>Price (AMD)</th><th>Duration</th><th>Active</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Standard Wash</strong></td><td><span class="badge badge-blue">EXTERIOR</span></td><td>AMD 5,500</td><td>30 min</td><td><div class="toggle on" onclick="toggleService(this)"></div></td></tr>
+            <tr><td><strong>Interior Wipe</strong></td><td><span class="badge badge-purple">INTERIOR</span></td><td>AMD 3,500</td><td>20 min</td><td><div class="toggle on" onclick="toggleService(this)"></div></td></tr>
+            <tr><td><strong>Premium Wash</strong></td><td><span class="badge badge-green">FULL</span></td><td>AMD 8,000</td><td>45 min</td><td><div class="toggle on" onclick="toggleService(this)"></div></td></tr>
+            <tr><td><strong>Full Detail</strong></td><td><span class="badge badge-orange">PREMIUM</span></td><td>AMD 12,000</td><td>90 min</td><td><div class="toggle on" onclick="toggleService(this)"></div></td></tr>
+            <tr><td><strong>Engine Clean</strong></td><td><span class="badge badge-grey">ADD-ON</span></td><td>AMD 4,000</td><td>25 min</td><td><div class="toggle" onclick="toggleService(this)"></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PAGE: PAYOUTS -->
+    <div class="page" id="page-payouts">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+        <div class="filter-tabs" style="margin-bottom:0">
+          <div class="ftab active" onclick="ftabSwitch(this,event)">This Week</div>
+          <div class="ftab" onclick="ftabSwitch(this,event)">This Month</div>
+        </div>
+        <button class="btn btn-primary" onclick="processPayouts()">✓ Mark as Processed</button>
+      </div>
+      <div class="card" style="padding:0">
+        <table>
+          <thead><tr><th><input type="checkbox" id="payout-all" onchange="toggleAllPayouts(this)"></th><th>Worker</th><th>Jobs</th><th>Total Earned</th><th>Payout (80%)</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td><input type="checkbox" class="payout-cb"></td><td><strong>Armen Khachatryan</strong></td><td>12</td><td>AMD 56,500</td><td>AMD 45,200</td><td><span class="badge badge-yellow">PENDING</span></td></tr>
+            <tr><td><input type="checkbox" class="payout-cb"></td><td><strong>Naira Mkrtchyan</strong></td><td>9</td><td>AMD 43,000</td><td>AMD 34,400</td><td><span class="badge badge-yellow">PENDING</span></td></tr>
+            <tr><td><input type="checkbox" class="payout-cb"></td><td><strong>Hovhannes Petrosyan</strong></td><td>7</td><td>AMD 31,500</td><td>AMD 25,200</td><td><span class="badge badge-yellow">PENDING</span></td></tr>
+            <tr><td><input type="checkbox" class="payout-cb"></td><td><strong>Suren Harutyunyan</strong></td><td>11</td><td>AMD 52,000</td><td>AMD 41,600</td><td><span class="badge badge-green">PROCESSED</span></td></tr>
+            <tr><td><input type="checkbox" class="payout-cb"></td><td><strong>Mariam Sargsyan</strong></td><td>6</td><td>AMD 27,000</td><td>AMD 21,600</td><td><span class="badge badge-yellow">PENDING</span></td></tr>
+            <tr><td><input type="checkbox" class="payout-cb"></td><td><strong>Ani Grigoryan</strong></td><td>5</td><td>AMD 23,500</td><td>AMD 18,800</td><td><span class="badge badge-yellow">PENDING</span></td></tr>
+            <tr><td><input type="checkbox" class="payout-cb"></td><td><strong>Naira Mkrtchyan</strong></td><td>8</td><td>AMD 38,000</td><td>AMD 30,400</td><td><span class="badge badge-green">PROCESSED</span></td></tr>
+            <tr><td><input type="checkbox" class="payout-cb"></td><td><strong>Tigran Avetisyan</strong></td><td>3</td><td>AMD 14,500</td><td>AMD 11,600</td><td><span class="badge badge-yellow">PENDING</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PAGE: PROMO CODES -->
+    <div class="page" id="page-promo-codes">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:14px">
+        <button class="btn btn-primary" onclick="showModal('add-promo-modal')">+ Create Promo Code</button>
+      </div>
+      <div class="card" style="padding:0">
+        <table>
+          <thead><tr><th>Code</th><th>Type</th><th>Value</th><th>Used / Max</th><th>Expiry</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td class="mono"><strong>WELCOME15</strong></td><td><span class="badge badge-blue">PERCENTAGE</span></td><td>15%</td><td>47 / 100</td><td>Jun 30, 2025</td><td><span class="badge badge-green">ACTIVE</span></td></tr>
+            <tr><td class="mono"><strong>SUMMER500</strong></td><td><span class="badge badge-purple">FIXED</span></td><td>AMD 500</td><td>120 / 200</td><td>Aug 31, 2025</td><td><span class="badge badge-green">ACTIVE</span></td></tr>
+            <tr><td class="mono"><strong>FIRSTWASH</strong></td><td><span class="badge badge-orange">PERCENTAGE</span></td><td>20%</td><td>500 / 500</td><td>Dec 31, 2025</td><td><span class="badge badge-red">EXHAUSTED</span></td></tr>
+            <tr><td class="mono"><strong>APRIL10</strong></td><td><span class="badge badge-blue">PERCENTAGE</span></td><td>10%</td><td>88 / 150</td><td>Apr 30, 2025</td><td><span class="badge badge-grey">EXPIRED</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PAGE: ANALYTICS -->
+    <div class="page" id="page-analytics">
+      <div class="charts-grid">
+        <div class="chart-card">
+          <div class="chart-title">Revenue — Last 7 Days (AMD)</div>
+          <div class="line-chart">
+            <svg viewBox="0 0 400 120" preserveAspectRatio="none">
+              <defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1E88E5" stop-opacity=".25"/><stop offset="100%" stop-color="#1E88E5" stop-opacity="0"/></linearGradient></defs>
+              <polyline fill="none" stroke="#1E88E5" stroke-width="2.5" stroke-linejoin="round" points="0,90 60,75 120,50 180,65 240,30 300,40 360,20 400,25"/>
+              <polygon fill="url(#lg)" points="0,90 60,75 120,50 180,65 240,30 300,40 360,20 400,25 400,120 0,120"/>
+              <text x="0" y="115" font-size="10" fill="#90A4AE" font-family="DM Sans">Mon</text>
+              <text x="52" y="115" font-size="10" fill="#90A4AE" font-family="DM Sans">Tue</text>
+              <text x="108" y="115" font-size="10" fill="#90A4AE" font-family="DM Sans">Wed</text>
+              <text x="168" y="115" font-size="10" fill="#90A4AE" font-family="DM Sans">Thu</text>
+              <text x="228" y="115" font-size="10" fill="#90A4AE" font-family="DM Sans">Fri</text>
+              <text x="290" y="115" font-size="10" fill="#90A4AE" font-family="DM Sans">Sat</text>
+              <text x="348" y="115" font-size="10" fill="#90A4AE" font-family="DM Sans">Sun</text>
+              <circle cx="60" cy="75" r="3.5" fill="#1E88E5"/>
+              <circle cx="120" cy="50" r="3.5" fill="#1E88E5"/>
+              <circle cx="180" cy="65" r="3.5" fill="#1E88E5"/>
+              <circle cx="240" cy="30" r="3.5" fill="#1E88E5"/>
+              <circle cx="300" cy="40" r="3.5" fill="#1E88E5"/>
+              <circle cx="360" cy="20" r="3.5" fill="#1E88E5"/>
+            </svg>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--text-secondary);margin-top:8px">
+            <span>128k</span><span>195k</span><span>171k</span><span>223k</span><span>210k</span><span>257k</span><span>284k</span>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Orders by Status</div>
+          <div class="bar-chart" style="align-items:flex-end;gap:16px">
+            <div class="bar-wrap"><div class="bar" style="height:85%;background:var(--green-light)"><span class="bar-val">847</span></div><span class="bar-label">Completed</span></div>
+            <div class="bar-wrap"><div class="bar" style="height:18%;background:var(--grey)"><span class="bar-val">178</span></div><span class="bar-label">Cancelled</span></div>
+            <div class="bar-wrap"><div class="bar" style="height:9%;background:var(--orange-light)"><span class="bar-val">92</span></div><span class="bar-label">Disputed</span></div>
+            <div class="bar-wrap"><div class="bar" style="height:6%;background:var(--blue)"><span class="bar-val" style="top:-28px">12</span></div><span class="bar-label">Active</span></div>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Assignment Mode Distribution</div>
+          <div class="pie-chart" style="margin-top:10px">
+            <div class="pie-visual"></div>
+            <div class="pie-legend">
+              <div class="pie-item"><div class="pie-dot" style="background:var(--blue)"></div><span><strong>AUTO</strong> — 60%</span></div>
+              <div class="pie-item"><div class="pie-dot" style="background:var(--green-light)"></div><span><strong>BROADCAST</strong> — 25%</span></div>
+              <div class="pie-item"><div class="pie-dot" style="background:var(--purple)"></div><span><strong>PICK</strong> — 15%</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Top 5 Workers by Jobs Completed</div>
+          <table style="margin-top:4px">
+            <thead><tr><th>#</th><th>Worker</th><th>Jobs</th><th>Rating</th></tr></thead>
+            <tbody>
+              <tr><td style="font-weight:700;color:var(--orange)">1</td><td>Naira Mkrtchyan</td><td><strong>89</strong></td><td>⭐ 4.9</td></tr>
+              <tr><td style="font-weight:700;color:var(--grey)">2</td><td>Armen Khachatryan</td><td><strong>127</strong></td><td>⭐ 4.7</td></tr>
+              <tr><td style="font-weight:700;color:var(--grey)">3</td><td>Suren Harutyunyan</td><td><strong>71</strong></td><td>⭐ 4.6</td></tr>
+              <tr><td>4</td><td>Hovhannes Petrosyan</td><td><strong>54</strong></td><td>⭐ 4.5</td></tr>
+              <tr><td>5</td><td>Ani Grigoryan</td><td><strong>32</strong></td><td>⭐ 4.4</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE: SYSTEM CONFIG -->
+    <div class="page" id="page-config">
+      <div class="card" style="padding:0">
+        <div style="padding:16px 20px;border-bottom:1px solid var(--border)">
+          <div class="section-title">System Configuration</div>
+          <div style="font-size:13px;color:var(--text-secondary)">Platform-wide operational parameters</div>
+        </div>
+        <table id="config-table">
+          <thead><tr><th>Key</th><th>Description</th><th>Current Value</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr id="cfg-auto_offline_threshold"><td class="mono">auto_offline_threshold</td><td>Missed orders before worker is auto-offlined</td><td class="cfg-val">2</td><td><button class="btn btn-ghost btn-sm" onclick="editConfig('auto_offline_threshold')">Edit</button></td></tr>
+            <tr id="cfg-broadcast_radius_km"><td class="mono">broadcast_radius_km</td><td>Radius for broadcast order notifications (km)</td><td class="cfg-val">5</td><td><button class="btn btn-ghost btn-sm" onclick="editConfig('broadcast_radius_km')">Edit</button></td></tr>
+            <tr id="cfg-dispute_window_hours"><td class="mono">dispute_window_hours</td><td>Hours after completion to file a dispute</td><td class="cfg-val">48</td><td><button class="btn btn-ghost btn-sm" onclick="editConfig('dispute_window_hours')">Edit</button></td></tr>
+            <tr id="cfg-payout_percentage"><td class="mono">payout_percentage</td><td>Worker payout share of order revenue</td><td class="cfg-val">80%</td><td><button class="btn btn-ghost btn-sm" onclick="editConfig('payout_percentage')">Edit</button></td></tr>
+            <tr id="cfg-review_window_hours"><td class="mono">review_window_hours</td><td>Hours to submit review after order completion</td><td class="cfg-val">24</td><td><button class="btn btn-ghost btn-sm" onclick="editConfig('review_window_hours')">Edit</button></td></tr>
+            <tr id="cfg-strike_threshold"><td class="mono">strike_threshold</td><td>Strikes before worker is auto-suspended</td><td class="cfg-val">3</td><td><button class="btn btn-ghost btn-sm" onclick="editConfig('strike_threshold')">Edit</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- MODALS -->
+<div id="add-service-modal" style="display:none">
+  <div class="modal-overlay" onclick="hideModal('add-service-modal')">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-header"><div class="modal-title">Add New Service</div><button class="modal-close" onclick="hideModal('add-service-modal')">✕</button></div>
+      <div class="form-group"><label class="form-label">Service Name</label><input class="form-input" placeholder="e.g. Wheel Polish"></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Type</label><select class="form-input"><option>Exterior</option><option>Interior</option><option>Full</option><option>Premium</option><option>Add-on</option></select></div>
+        <div class="form-group"><label class="form-label">Price (AMD)</label><input class="form-input" type="number" placeholder="5000"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Duration (minutes)</label><input class="form-input" type="number" placeholder="30"></div>
+      <div class="form-group"><label class="form-label">Description</label><textarea class="form-input" placeholder="Brief service description…"></textarea></div>
+      <div class="modal-footer"><button class="btn btn-ghost" onclick="hideModal('add-service-modal')">Cancel</button><button class="btn btn-primary" onclick="hideModal('add-service-modal');toast('Service added successfully','success')">Add Service</button></div>
+    </div>
+  </div>
+</div>
+
+<div id="add-promo-modal" style="display:none">
+  <div class="modal-overlay" onclick="hideModal('add-promo-modal')">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-header"><div class="modal-title">Create Promo Code</div><button class="modal-close" onclick="hideModal('add-promo-modal')">✕</button></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Code</label><input class="form-input" placeholder="SUMMER25" style="text-transform:uppercase"></div>
+        <div class="form-group"><label class="form-label">Type</label><select class="form-input"><option>Percentage</option><option>Fixed Amount</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Value</label><input class="form-input" placeholder="10 or 1000"></div>
+        <div class="form-group"><label class="form-label">Max Uses</label><input class="form-input" type="number" placeholder="100"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Start Date</label><input class="form-input" type="date"></div>
+        <div class="form-group"><label class="form-label">Expiry Date</label><input class="form-input" type="date"></div>
+      </div>
+      <div class="modal-footer"><button class="btn btn-ghost" onclick="hideModal('add-promo-modal')">Cancel</button><button class="btn btn-primary" onclick="hideModal('add-promo-modal');toast('Promo code created','success')">Create Code</button></div>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+
+<script>
+// ---- CLOCK ----
+function updateClock(){
+  const now=new Date();
+  document.getElementById('clock').textContent=now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+}
+setInterval(updateClock,1000);updateClock();
+
+// ---- NAV ----
+const pageTitles={
+  'dashboard':'Dashboard',
+  'approval-queue':'Washer Approval Queue',
+  'all-washers':'All Washers',
+  'worker-detail':'Worker Detail',
+  'orders':'Orders',
+  'order-detail':'Order Detail',
+  'disputes':'Disputes',
+  'dispute-detail':'Dispute Detail',
+  'clients':'Clients',
+  'client-detail':'Client Detail',
+  'support':'Support — Client Inbox',
+  'worker-chats':'Worker Chats',
+  'services':'Services',
+  'payouts':'Payouts',
+  'promo-codes':'Promo Codes',
+  'analytics':'Analytics',
+  'config':'System Config'
+};
+
+function nav(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const target=document.getElementById('page-'+page);
+  if(target){target.classList.add('active');}
+  document.getElementById('topbar-title').textContent=pageTitles[page]||page;
+  // sidebar highlights
+  document.querySelectorAll('.sb-item').forEach(i=>i.classList.remove('active'));
+  const map={
+    'dashboard':0,'approval-queue':null,'all-washers':null,
+    'worker-detail':null,'orders':3,'disputes':4,'clients':5,
+    'support':7,'worker-chats':8,'services':10,'payouts':11,
+    'promo-codes':12,'analytics':13,'config':14
+  };
+  const items=document.querySelectorAll('#sidebar .sb-item:not(.sb-sub .sb-item)');
+  if(['approval-queue','all-washers','worker-detail'].includes(page)){
+    items[1]&&items[1].classList.add('active');
+    document.getElementById('washer-sub').classList.add('open');
+    document.getElementById('washer-chevron').classList.add('open');
+    const subs=document.querySelectorAll('.sb-sub .sb-item');
+    if(page==='approval-queue')subs[0]&&subs[0].classList.add('active');
+    else subs[1]&&subs[1].classList.add('active');
+  } else {
+    const idx=map[page];
+    if(idx!==null&&idx!==undefined)items[idx]&&items[idx].classList.add('active');
+  }
+}
+
+function toggleWashers(el){
+  const sub=document.getElementById('washer-sub');
+  const chevron=document.getElementById('washer-chevron');
+  sub.classList.toggle('open');
+  chevron.classList.toggle('open');
+}
+
+// ---- TOAST ----
+function toast(msg,type='success'){
+  const c=document.getElementById('toast-container');
+  const t=document.createElement('div');
+  t.className=`toast toast-${type}`;
+  const icons={success:'✓',error:'✕',info:'ℹ'};
+  t.innerHTML=`<span>${icons[type]||'ℹ'}</span><span>${msg}</span>`;
+  c.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transform='translateY(6px)';t.style.transition='all .3s';setTimeout(()=>t.remove(),300);},3000);
+}
+
+// ---- APPROVAL QUEUE ----
+function approveRow(id,name){
+  const row=document.getElementById(id);
+  if(row){row.style.opacity='0';row.style.transition='opacity .3s';setTimeout(()=>row.remove(),300);}
+  toast(`${name} approved successfully`,'success');
+}
+function rejectRow(id,name){
+  const row=document.getElementById(id);
+  if(row){row.style.opacity='0';row.style.transition='opacity .3s';setTimeout(()=>row.remove(),300);}
+  toast(`${name} rejected`,'error');
+}
+
+// ---- MODAL ----
+function showModal(id){document.getElementById(id).style.display='block';}
+function hideModal(id){document.getElementById(id).style.display='none';}
+
+// ---- WORKER TABS ----
+function workerTab(el,targetId){
+  document.querySelectorAll('#page-worker-detail .tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  ['wt-orders','wt-reviews','wt-disputes'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el)el.style.display=id===targetId?'block':'none';
+  });
+}
+
+// ---- SERVICE TOGGLE ----
+function toggleService(el){
+  el.classList.toggle('on');
+  toast(el.classList.contains('on')?'Service activated':'Service deactivated', el.classList.contains('on')?'success':'info');
+}
+
+// ---- PAYOUT ----
+function toggleAllPayouts(cb){
+  document.querySelectorAll('.payout-cb').forEach(c=>c.checked=cb.checked);
+}
+function processPayouts(){
+  const checked=document.querySelectorAll('.payout-cb:checked');
+  if(checked.length===0){toast('Select rows to mark as processed','info');return;}
+  checked.forEach(cb=>{
+    const row=cb.closest('tr');
+    const badge=row.querySelector('.badge');
+    if(badge&&!badge.classList.contains('badge-green')){
+      badge.className='badge badge-green';badge.textContent='PROCESSED';
+    }
+    cb.checked=false;
+  });
+  document.getElementById('payout-all').checked=false;
+  toast(`${checked.length} payouts marked as processed`,'success');
+}
+
+// ---- FILTER TABS ----
+function ftabSwitch(el,e){
+  const parent=el.parentElement;
+  parent.querySelectorAll('.ftab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ---- CONFIG INLINE EDIT ----
+function editConfig(key){
+  const row=document.getElementById('cfg-'+key);
+  if(!row)return;
+  const valCell=row.querySelector('.cfg-val');
+  const actionCell=row.querySelector('td:last-child');
+  const currentVal=valCell.textContent;
+  valCell.innerHTML=`<input class="inline-edit-input" id="ie-${key}" value="${currentVal}">`;
+  actionCell.innerHTML=`<div class="inline-edit-btns"><button class="inline-save" onclick="saveConfig('${key}','${currentVal}')">Save</button><button class="inline-cancel" onclick="cancelConfig('${key}','${currentVal}')">Cancel</button></div>`;
+  document.getElementById('ie-'+key).focus();
+}
+function saveConfig(key,oldVal){
+  const input=document.getElementById('ie-'+key);
+  const newVal=input?input.value:oldVal;
+  const row=document.getElementById('cfg-'+key);
+  if(!row)return;
+  row.querySelector('.cfg-val').textContent=newVal;
+  row.querySelector('td:last-child').innerHTML=`<button class="btn btn-ghost btn-sm" onclick="editConfig('${key}')">Edit</button>`;
+  toast(`${key} updated to "${newVal}"`,'success');
+}
+function cancelConfig(key,oldVal){
+  const row=document.getElementById('cfg-'+key);
+  if(!row)return;
+  row.querySelector('.cfg-val').textContent=oldVal;
+  row.querySelector('td:last-child').innerHTML=`<button class="btn btn-ghost btn-sm" onclick="editConfig('${key}')">Edit</button>`;
+}
+
+// ---- CHAT SEND ----
+function sendMsg(type){
+  const inputId=type==='support'?'support-input':'worker-input';
+  const msgsId=type==='support'?'support-msgs':'worker-msgs';
+  const input=document.getElementById(inputId);
+  const val=input.value.trim();
+  if(!val)return;
+  const msgs=document.getElementById(msgsId);
+  const div=document.createElement('div');
+  div.className='msg msg-admin';
+  const sender=type==='support'?'Car-bro Support':'Narek (Admin)';
+  div.innerHTML=`<div>${val}</div><div class="msg-meta">just now · ${sender}</div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop=msgs.scrollHeight;
+  input.value='';
+}
+
+// ---- DISPUTE RESOLVE ----
+function resolveDispute(favor){
+  const note=document.getElementById('dispute-note');
+  if(!note||!note.value.trim()){toast('Admin note is required to resolve','error');note&&note.focus();return;}
+  const msgs={client:'Dispute resolved in client favor',worker:'Dispute resolved in worker favor',escalate:'Dispute escalated to senior team'};
+  toast(msgs[favor],'success');
+  setTimeout(()=>nav('disputes'),800);
+}
+
+// ---- INIT ----
+nav('dashboard');
+document.getElementById('washer-sub').classList.remove('open');
+</script>
+</body>
+</html>
