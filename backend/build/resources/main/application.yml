@@ -1,0 +1,34 @@
+spring:
+  application:
+    name: car-bro
+  data:
+    mongodb:
+      uri: ${MONGODB_URI:mongodb://carbro:carbro_secret@localhost:27017/carbro?authSource=admin}
+      database: carbro
+
+server:
+  port: 8080
+
+jwt:
+  secret: ${JWT_SECRET}
+  access-token-expiry-ms: 900000
+  refresh-token-expiry-ms: 2592000000
+
+aws:
+  s3:
+    bucket: ${AWS_S3_BUCKET:carbro-evidence}
+    region: ${AWS_REGION:us-east-1}
+    access-key: ${AWS_ACCESS_KEY_ID:local}
+    secret-key: ${AWS_SECRET_ACCESS_KEY:local}
+
+firebase:
+  credentials-path: ${FIREBASE_CREDENTIALS_PATH:firebase-service-account.json}
+
+cors:
+  allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:3001}
+
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
