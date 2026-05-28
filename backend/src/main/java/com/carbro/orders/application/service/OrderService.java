@@ -1,5 +1,7 @@
 package com.carbro.orders.application.service;
 
+import com.carbro.notifications.application.port.in.SendNotificationUseCase;
+import com.carbro.notifications.domain.model.NotificationType;
 import com.carbro.orders.application.port.in.AddEvidenceUseCase;
 import com.carbro.orders.application.port.in.CancelOrderUseCase;
 import com.carbro.orders.application.port.in.CreateOrderUseCase;
@@ -42,13 +44,31 @@ public class OrderService implements CreateOrderUseCase, UpdateOrderStatusUseCas
     @Nullable
     private OrderStatusBroadcastPort statusBroadcaster;
 
+    @Nullable
+    private SendNotificationUseCase notificationService;
+
     @Autowired(required = false)
     public void setStatusBroadcaster(OrderStatusBroadcastPort statusBroadcaster) {
         this.statusBroadcaster = statusBroadcaster;
     }
 
+    @Autowired(required = false)
+    public void setNotificationService(SendNotificationUseCase notificationService) {
+        this.notificationService = notificationService;
+    }
+
     private void broadcastIfAvailable(Order order) {
         if (statusBroadcaster != null) statusBroadcaster.broadcastStatusChange(order);
+    }
+
+    private void notifyIfAvailable(String userId, NotificationType type, String title, String body, String refId) {
+        if (notificationService != null) {
+            try {
+                notificationService.sendNotification(userId, type, title, body, refId);
+            } catch (Exception e) {
+                log.warn("Notification failed: {}", e.getMessage());
+            }
+        }
     }
 
     @Override
@@ -85,6 +105,8 @@ public class OrderService implements CreateOrderUseCase, UpdateOrderStatusUseCas
                 .withWorkerId(workerId).withUpdatedAt(Instant.now()));
         broadcastIfAvailable(assigned);
         workerNotificationPort.notifyWorker(workerId, orderId);
+        notifyIfAvailable(order.getClientId(), NotificationType.ORDER_STATUS_CHANGED,
+                "Worker Assigned", "A worker is on the way for your order.", orderId);
         return assigned;
     }
 
@@ -98,10 +120,13 @@ public class OrderService implements CreateOrderUseCase, UpdateOrderStatusUseCas
             throw new DomainException("Invalid status transition from " + order.getStatus() + " to COMPLETED");
         }
         Order completed = order.withStatus(OrderStatus.COMPLETED)
+                .withPaymentStatus(PaymentStatus.CAPTURED)
                 .withCompletedAt(Instant.now()).withUpdatedAt(Instant.now());
         Order saved = orderRepository.save(completed);
         broadcastIfAvailable(saved);
         paymentPort.capturePayment(orderId);
+        notifyIfAvailable(saved.getClientId(), NotificationType.ORDER_STATUS_CHANGED,
+                "Order Complete", "Your order has been completed. Please leave a review.", orderId);
         return saved;
     }
 
@@ -117,6 +142,10 @@ public class OrderService implements CreateOrderUseCase, UpdateOrderStatusUseCas
         broadcastIfAvailable(cancelled);
         if (beforeAssignment) {
             paymentPort.refundPayment(orderId);
+        }
+        if (order.getWorkerId() != null) {
+            notifyIfAvailable(order.getWorkerId(), NotificationType.ORDER_STATUS_CHANGED,
+                    "Order Cancelled", "An order assigned to you has been cancelled.", orderId);
         }
         return cancelled;
     }

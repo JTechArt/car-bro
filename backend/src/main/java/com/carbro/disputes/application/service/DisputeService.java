@@ -7,6 +7,8 @@ import com.carbro.disputes.application.port.out.DisputeRepository;
 import com.carbro.disputes.domain.model.Dispute;
 import com.carbro.disputes.domain.model.DisputeReason;
 import com.carbro.disputes.domain.model.DisputeStatus;
+import com.carbro.notifications.application.port.in.SendNotificationUseCase;
+import com.carbro.notifications.domain.model.NotificationType;
 import com.carbro.orders.application.port.out.OrderRepository;
 import com.carbro.orders.application.port.out.PaymentPort;
 import com.carbro.orders.domain.model.OrderStatus;
@@ -14,7 +16,9 @@ import com.carbro.shared.domain.exception.DomainException;
 import com.carbro.shared.domain.exception.NotFoundException;
 import com.carbro.workers.application.port.out.WorkerProfileRepository;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
@@ -37,6 +41,24 @@ public class DisputeService implements OpenDisputeUseCase, ResolveDisputeUseCase
     private final WorkerProfileRepository workerProfileRepository;
     private final int disputeWindowHours;
     private final int strikeThreshold;
+
+    @Nullable
+    private SendNotificationUseCase notificationService;
+
+    @Autowired(required = false)
+    public void setNotificationService(SendNotificationUseCase notificationService) {
+        this.notificationService = notificationService;
+    }
+
+    private void notifyIfAvailable(String userId, NotificationType type, String title, String body, String refId) {
+        if (notificationService != null) {
+            try {
+                notificationService.sendNotification(userId, type, title, body, refId);
+            } catch (Exception e) {
+                log.warn("Notification failed: {}", e.getMessage());
+            }
+        }
+    }
 
     public DisputeService(DisputeRepository disputeRepository,
                           OrderRepository orderRepository,
@@ -83,6 +105,8 @@ public class DisputeService implements OpenDisputeUseCase, ResolveDisputeUseCase
         // Mark order as DISPUTED
         orderRepository.save(order.withStatus(OrderStatus.DISPUTED).withUpdatedAt(Instant.now()));
 
+        log.info("Dispute {} opened for order {} by client {}", saved.getId(), orderId, clientId);
+
         return saved;
     }
 
@@ -106,7 +130,10 @@ public class DisputeService implements OpenDisputeUseCase, ResolveDisputeUseCase
                 .withAdminNote(adminNote)
                 .withStrikeIssued(strikeIssued)
                 .withResolvedAt(Instant.now());
-        return disputeRepository.save(resolved);
+        Dispute saved = disputeRepository.save(resolved);
+        notifyIfAvailable(dispute.getClientId(), NotificationType.DISPUTE_RESOLVED,
+                "Dispute Resolved", "Your dispute for order " + dispute.getOrderId() + " has been resolved.", disputeId);
+        return saved;
     }
 
     @Override

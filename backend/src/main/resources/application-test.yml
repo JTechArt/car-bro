@@ -2,3 +2,14 @@ spring:
   data:
     mongodb:
       auto-index-creation: true
+
+de:
+  flapdoodle:
+    mongodb:
+      embedded:
+        version: 7.0.2
+
+jwt:
+  secret: test-secret-key-for-integration-tests-minimum-256-bits-long-enough
+firebase:
+  credentials-path: non-existent-path.json
