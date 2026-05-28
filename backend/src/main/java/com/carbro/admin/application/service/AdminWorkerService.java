@@ -9,12 +9,25 @@ import com.carbro.workers.domain.model.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import java.util.List;
 
 @Slf4j @Service @RequiredArgsConstructor
 public class AdminWorkerService implements AdminWorkerUseCase {
 
     private final WorkerProfileRepository workerProfileRepository;
     private final SendNotificationUseCase sendNotificationUseCase;
+
+    @Override
+    public List<WorkerProfile> listWorkers(String statusFilter) {
+        List<WorkerProfile> all = workerProfileRepository.findAll();
+        if (statusFilter == null || statusFilter.isBlank()) return all;
+        try {
+            WorkerStatus ws = WorkerStatus.valueOf(statusFilter.toUpperCase());
+            return all.stream().filter(w -> w.getWorkerStatus() == ws).toList();
+        } catch (IllegalArgumentException e) {
+            return all; // unknown status filter — return all
+        }
+    }
 
     @Override
     public WorkerProfile approveWorker(String workerId) {

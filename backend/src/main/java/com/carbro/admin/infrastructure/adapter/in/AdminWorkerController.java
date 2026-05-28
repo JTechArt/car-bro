@@ -2,9 +2,7 @@ package com.carbro.admin.infrastructure.adapter.in;
 
 import com.carbro.admin.application.port.in.AdminWorkerUseCase;
 import com.carbro.shared.infrastructure.web.ApiResponse;
-import com.carbro.workers.application.port.out.WorkerProfileRepository;
 import com.carbro.workers.domain.model.WorkerProfile;
-import com.carbro.workers.domain.model.WorkerStatus;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -17,17 +15,11 @@ import java.util.Map;
 public class AdminWorkerController {
 
     private final AdminWorkerUseCase adminWorkerUseCase;
-    private final WorkerProfileRepository workerProfileRepository;
 
     @GetMapping
     public ResponseEntity<ApiResponse<List<WorkerProfile>>> listWorkers(
             @RequestParam(required = false) String status) {
-        List<WorkerProfile> workers = workerProfileRepository.findAll();
-        if (status != null) {
-            WorkerStatus ws = WorkerStatus.valueOf(status.toUpperCase());
-            workers = workers.stream().filter(w -> w.getWorkerStatus() == ws).toList();
-        }
-        return ResponseEntity.ok(ApiResponse.ok(workers));
+        return ResponseEntity.ok(ApiResponse.ok(adminWorkerUseCase.listWorkers(status)));
     }
 
     @PatchMapping("/{id}/approve")

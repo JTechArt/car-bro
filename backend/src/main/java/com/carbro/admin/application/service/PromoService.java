@@ -43,8 +43,9 @@ public class PromoService implements PromoUseCase {
         Promo promo = promoOpt.get();
         if (!promo.isActive()) return 0.0;
         if (promo.getExpiresAt() != null && Instant.now().isAfter(promo.getExpiresAt())) return 0.0;
-        if (promo.getMaxUses() > 0 && promo.getUsedCount() >= promo.getMaxUses()) return 0.0;
-        promoRepository.save(promo.withUsedCount(promo.getUsedCount() + 1));
+        // Use atomic increment — returns empty if maxUses exceeded
+        var atomicResult = promoRepository.incrementUsedCountIfValid(promo.getId());
+        if (atomicResult.isEmpty()) return 0.0;
         return promo.getType() == PromoType.PERCENT
                 ? orderTotal * (promo.getValue() / 100.0)
                 : promo.getValue();

@@ -9,6 +9,7 @@ import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
+import java.util.List;
 import java.util.Optional;
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
@@ -90,5 +91,17 @@ class AdminWorkerServiceTest {
 
         assertThatThrownBy(() -> service.approveWorker("nonexistent"))
                 .isInstanceOf(NotFoundException.class);
+    }
+
+    @Test
+    void listWorkers_withStatusFilter_returnsOnlyMatchingWorkers() {
+        WorkerProfile active = new WorkerProfile("wp-1", "u1", WorkerStatus.ACTIVE,
+                OnlineStatus.ONLINE, new GeoLocation(0, 0), 4.5, 10, 0, 0, null);
+        WorkerProfile pending = new WorkerProfile("wp-2", "u2", WorkerStatus.PENDING_APPROVAL,
+                OnlineStatus.OFFLINE, new GeoLocation(0, 0), 0.0, 0, 0, 0, null);
+        when(repo.findAll()).thenReturn(List.of(active, pending));
+
+        List<WorkerProfile> result = service.listWorkers("ACTIVE");
+        assertThat(result).hasSize(1).extracting(WorkerProfile::getWorkerStatus).containsOnly(WorkerStatus.ACTIVE);
     }
 }

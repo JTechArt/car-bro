@@ -9,4 +9,9 @@ public interface PromoRepository {
     Optional<Promo> findById(String id);
     Optional<Promo> findByCode(String code);
     List<Promo> findAll();
+    /**
+     * Atomically increments usedCount if usedCount < maxUses and the promo is active.
+     * Returns the updated promo, or empty if the atomic condition was not met.
+     */
+    Optional<Promo> incrementUsedCountIfValid(String promoId);
 }
