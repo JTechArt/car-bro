@@ -4,6 +4,7 @@ import com.carbro.reviews.application.port.out.ReviewRepository;
 import com.carbro.reviews.domain.model.Review;
 import com.carbro.reviews.domain.model.ReviewDirection;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
@@ -18,7 +19,12 @@ public class MongoReviewRepository implements ReviewRepository {
 
     @Override
     public Review save(Review review) {
-        return mongoTemplate.save(ReviewDocument.fromDomain(review)).toDomain();
+        try {
+            return mongoTemplate.save(ReviewDocument.fromDomain(review)).toDomain();
+        } catch (DuplicateKeyException e) {
+            throw new com.carbro.shared.domain.exception.DomainException(
+                    "Review already exists for this order and direction");
+        }
     }
 
     @Override

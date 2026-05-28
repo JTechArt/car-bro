@@ -1,25 +1,30 @@
 package com.carbro.reviews.application.service;
 
-import com.carbro.auth.application.port.out.UserRepository;
-import com.carbro.reviews.application.port.in.GetReviewsUseCase;
-import com.carbro.reviews.application.port.in.SubmitReviewUseCase;
-import com.carbro.reviews.application.port.out.ReviewRepository;
-import com.carbro.reviews.domain.model.Review;
-import com.carbro.reviews.domain.model.ReviewDirection;
+import com.carbro.reviews.application.port.in.*;
+import com.carbro.reviews.application.port.out.*;
+import com.carbro.reviews.domain.model.*;
 import com.carbro.shared.domain.exception.DomainException;
-import com.carbro.workers.application.port.out.WorkerProfileRepository;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import java.time.Instant;
 import java.util.List;
 
-@Slf4j @Service @RequiredArgsConstructor
+@Slf4j
+@Service
 public class ReviewService implements SubmitReviewUseCase, GetReviewsUseCase {
 
     private final ReviewRepository reviewRepository;
-    private final WorkerProfileRepository workerProfileRepository;
-    private final UserRepository userRepository;
+    private final RatingUpdatePort workerRatingPort;
+    private final RatingUpdatePort clientRatingPort;
+
+    public ReviewService(ReviewRepository reviewRepository,
+                         @Qualifier("workerRatingUpdateAdapter") RatingUpdatePort workerRatingPort,
+                         @Qualifier("clientRatingUpdateAdapter") RatingUpdatePort clientRatingPort) {
+        this.reviewRepository = reviewRepository;
+        this.workerRatingPort = workerRatingPort;
+        this.clientRatingPort = clientRatingPort;
+    }
 
     @Override
     public Review submitReview(String orderId, String reviewerId, String revieweeId,
@@ -50,16 +55,12 @@ public class ReviewService implements SubmitReviewUseCase, GetReviewsUseCase {
     }
 
     private void updateRatingAverage(String revieweeId, ReviewDirection direction) {
-        if (direction == ReviewDirection.CLIENT_TO_WORKER) {
-            List<Review> reviews = reviewRepository.findByRevieweeIdAndDirection(revieweeId, direction);
-            double avg = reviews.stream().mapToInt(Review::getRating).average().orElse(0.0);
-            workerProfileRepository.findById(revieweeId).ifPresent(worker ->
-                    workerProfileRepository.save(worker.withRatingAverage(avg).withRatingCount(reviews.size())));
-        } else {
-            List<Review> reviews = reviewRepository.findByRevieweeIdAndDirection(revieweeId, direction);
-            double avg = reviews.stream().mapToInt(Review::getRating).average().orElse(0.0);
-            userRepository.findById(revieweeId).ifPresent(user ->
-                    userRepository.save(user.withRatingAverage(avg).withRatingCount(reviews.size())));
-        }
+        List<Review> reviews = reviewRepository.findByRevieweeIdAndDirection(revieweeId, direction);
+        double avg = reviews.stream().mapToInt(Review::getRating).average().orElse(0.0);
+        int count = reviews.size();
+
+        RatingUpdatePort port = (direction == ReviewDirection.CLIENT_TO_WORKER)
+                ? workerRatingPort : clientRatingPort;
+        port.updateRating(revieweeId, avg, count);
     }
 }
