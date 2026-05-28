@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.carbro.workers.application.service.AutoOfflineServiceTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-05-28T20:27:03" hostname="macbookpro" time="0.02">
+  <properties/>
+  <testcase name="reactivate_shouldResetMissedCountAndSetOnline()" classname="com.carbro.workers.application.service.AutoOfflineServiceTest" time="0.017"/>
+  <testcase name="incrementMissed_belowThreshold_shouldIncrementOnly()" classname="com.carbro.workers.application.service.AutoOfflineServiceTest" time="0.001"/>
+  <testcase name="incrementMissed_atThreshold_shouldAutoOffline()" classname="com.carbro.workers.application.service.AutoOfflineServiceTest" time="0.001"/>
+  <system-out><![CDATA[00:27:03.989 [Test worker] INFO com.carbro.workers.application.service.AutoOfflineService -- Worker wp-1 reactivated by user user-1
+00:27:03.993 [Test worker] INFO com.carbro.workers.application.service.AutoOfflineService -- Worker wp-1 auto-offlined after 2 missed requests
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
