@@ -1,0 +1,106 @@
+package com.carbro.orders.application.service;
+
+import com.carbro.orders.application.port.in.CancelOrderUseCase;
+import com.carbro.orders.application.port.in.CreateOrderUseCase;
+import com.carbro.orders.application.port.in.UpdateOrderStatusUseCase;
+import com.carbro.orders.application.port.out.OrderRepository;
+import com.carbro.orders.application.port.out.PaymentPort;
+import com.carbro.orders.application.port.out.WorkerNotificationPort;
+import com.carbro.orders.domain.model.AssignmentMode;
+import com.carbro.orders.domain.model.Order;
+import com.carbro.orders.domain.model.OrderLocation;
+import com.carbro.orders.domain.model.OrderStatus;
+import com.carbro.shared.domain.exception.DomainException;
+import com.carbro.shared.domain.exception.NotFoundException;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class OrderService implements CreateOrderUseCase, UpdateOrderStatusUseCase, CancelOrderUseCase {
+
+    private final OrderRepository orderRepository;
+    private final PaymentPort paymentPort;
+    private final WorkerNotificationPort workerNotificationPort;
+
+    @Override
+    public Order createOrder(String clientId, String serviceId, List<String> addOnIds,
+                             OrderLocation location, AssignmentMode assignmentMode,
+                             BigDecimal totalPrice, String promoCode) {
+        Order order = new Order(null, clientId, null, assignmentMode, OrderStatus.PENDING,
+                location, serviceId, addOnIds != null ? addOnIds : List.of(),
+                totalPrice, promoCode, "PENDING_AUTHORIZATION", new ArrayList<>(),
+                Instant.now(), Instant.now(), null);
+        Order saved = orderRepository.save(order);
+        paymentPort.authorizePayment(saved.getId(), totalPrice);
+        return orderRepository.save(saved.withPaymentStatus("AUTHORIZED"));
+    }
+
+    @Override
+    public Order updateStatus(String orderId, OrderStatus newStatus) {
+        Order order = getOrder(orderId);
+        if (!order.canTransitionTo(newStatus)) {
+            throw new DomainException("Invalid status transition from " + order.getStatus() + " to " + newStatus);
+        }
+        return orderRepository.save(order.withStatus(newStatus).withUpdatedAt(Instant.now()));
+    }
+
+    @Override
+    public Order assignWorker(String orderId, String workerId) {
+        Order order = getOrder(orderId);
+        if (!order.canTransitionTo(OrderStatus.ASSIGNED)) {
+            throw new DomainException("Cannot assign worker to order in status: " + order.getStatus());
+        }
+        return orderRepository.save(order.withStatus(OrderStatus.ASSIGNED)
+                .withWorkerId(workerId).withUpdatedAt(Instant.now()));
+    }
+
+    @Override
+    public Order completeOrder(String orderId) {
+        Order order = getOrder(orderId);
+        if (order.getCompletionEvidenceUrls() == null || order.getCompletionEvidenceUrls().isEmpty()) {
+            throw new DomainException("Cannot complete order: at least one evidence file must be uploaded first");
+        }
+        if (!order.canTransitionTo(OrderStatus.COMPLETED)) {
+            throw new DomainException("Invalid status transition from " + order.getStatus() + " to COMPLETED");
+        }
+        Order completed = order.withStatus(OrderStatus.COMPLETED)
+                .withCompletedAt(Instant.now()).withUpdatedAt(Instant.now());
+        Order saved = orderRepository.save(completed);
+        paymentPort.capturePayment(orderId);
+        return saved;
+    }
+
+    @Override
+    public Order cancelOrder(String orderId, String requesterId, String reason) {
+        Order order = getOrder(orderId);
+        if (!order.canTransitionTo(OrderStatus.CANCELLED)) {
+            throw new DomainException("Cannot cancel order in status: " + order.getStatus());
+        }
+        boolean beforeAssignment = order.getStatus() == OrderStatus.PENDING;
+        Order cancelled = orderRepository.save(order.withStatus(OrderStatus.CANCELLED).withUpdatedAt(Instant.now()));
+        if (beforeAssignment) {
+            paymentPort.refundPayment(orderId);
+        }
+        return cancelled;
+    }
+
+    public Order addEvidence(String orderId, String evidenceUrl) {
+        Order order = getOrder(orderId);
+        List<String> urls = new ArrayList<>(order.getCompletionEvidenceUrls());
+        urls.add(evidenceUrl);
+        return orderRepository.save(order.withCompletionEvidenceUrls(urls).withUpdatedAt(Instant.now()));
+    }
+
+    private Order getOrder(String orderId) {
+        return orderRepository.findById(orderId)
+                .orElseThrow(() -> new NotFoundException("Order not found: " + orderId));
+    }
+}
