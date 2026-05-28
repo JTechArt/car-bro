@@ -17,6 +17,7 @@ class JwtTokenProviderTest {
             "a-very-long-secret-key-for-carbro-app-that-is-at-least-256-bits-long-enough");
         ReflectionTestUtils.setField(jwtTokenProvider, "accessTokenExpiryMs", 900000L);
         ReflectionTestUtils.setField(jwtTokenProvider, "refreshTokenExpiryMs", 2592000000L);
+        jwtTokenProvider.init();
     }
 
     @Test
@@ -40,6 +41,7 @@ class JwtTokenProviderTest {
             "a-very-long-secret-key-for-carbro-app-that-is-at-least-256-bits-long-enough");
         ReflectionTestUtils.setField(shortLivedProvider, "accessTokenExpiryMs", 1L);
         ReflectionTestUtils.setField(shortLivedProvider, "refreshTokenExpiryMs", 1L);
+        shortLivedProvider.init();
         String token = shortLivedProvider.generateAccessToken("user123", "CLIENT");
         try { Thread.sleep(10); } catch (InterruptedException ignored) {}
         assertThat(shortLivedProvider.validateToken(token)).isFalse();
@@ -48,5 +50,17 @@ class JwtTokenProviderTest {
     @Test
     void validateToken_withMalformedToken_shouldReturnFalse() {
         assertThat(jwtTokenProvider.validateToken("not.a.jwt")).isFalse();
+    }
+
+    @Test
+    void generateAccessToken_shouldHaveAccessType() {
+        String token = jwtTokenProvider.generateAccessToken("user123", "CLIENT");
+        assertThat(jwtTokenProvider.extractTokenType(token)).isEqualTo("ACCESS");
+    }
+
+    @Test
+    void generateRefreshToken_shouldHaveRefreshType() {
+        String token = jwtTokenProvider.generateRefreshToken("user123");
+        assertThat(jwtTokenProvider.extractTokenType(token)).isEqualTo("REFRESH");
     }
 }
