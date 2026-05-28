@@ -7,8 +7,8 @@ import com.carbro.auth.domain.model.OtpToken;
 import com.carbro.auth.domain.model.Role;
 import com.carbro.auth.domain.model.TokenPair;
 import com.carbro.auth.domain.model.User;
+import com.carbro.auth.application.port.out.TokenPort;
 import com.carbro.shared.domain.exception.DomainException;
-import com.carbro.shared.infrastructure.security.JwtTokenProvider;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -31,7 +31,7 @@ class AuthServiceTest {
     @Mock private UserRepository userRepository;
     @Mock private OtpRepository otpRepository;
     @Mock private SmsPort smsPort;
-    @Mock private JwtTokenProvider jwtTokenProvider;
+    @Mock private TokenPort jwtTokenProvider;
 
     private AuthService authService;
 
@@ -94,6 +94,7 @@ class AuthServiceTest {
     @Test
     void refreshToken_withValidToken_shouldReturnNewAccessToken() {
         when(jwtTokenProvider.validateToken("valid-refresh")).thenReturn(true);
+        when(jwtTokenProvider.extractTokenType("valid-refresh")).thenReturn("REFRESH");
         when(jwtTokenProvider.extractUserId("valid-refresh")).thenReturn("user-id-1");
         User user = new User("user-id-1", "Test", "+37491000001", Role.CLIENT, null, 0.0, 0, "ACTIVE");
         when(userRepository.findById("user-id-1")).thenReturn(Optional.of(user));
@@ -112,5 +113,27 @@ class AuthServiceTest {
         assertThatThrownBy(() -> authService.refreshToken("expired-refresh"))
                 .isInstanceOf(DomainException.class)
                 .hasMessageContaining("Invalid or expired refresh token");
+    }
+
+    @Test
+    void refreshToken_withAccessToken_shouldThrowDomainException() {
+        when(jwtTokenProvider.validateToken("access-token")).thenReturn(true);
+        when(jwtTokenProvider.extractTokenType("access-token")).thenReturn("ACCESS");
+
+        assertThatThrownBy(() -> authService.refreshToken("access-token"))
+                .isInstanceOf(DomainException.class)
+                .hasMessageContaining("Invalid or expired refresh token");
+    }
+
+    @Test
+    void verifyOtp_withSuspendedUser_shouldThrowForbiddenException() {
+        OtpToken otp = new OtpToken("+37491000001", "123456", Instant.now().plusSeconds(300), 0, Role.CLIENT);
+        when(otpRepository.findByPhone("+37491000001")).thenReturn(Optional.of(otp));
+        User suspended = new User("user-1", "Test", "+37491000001", Role.CLIENT, null, 0.0, 0, "SUSPENDED");
+        when(userRepository.findByPhone("+37491000001")).thenReturn(Optional.of(suspended));
+
+        assertThatThrownBy(() -> authService.verifyOtp("+37491000001", "123456"))
+                .isInstanceOf(com.carbro.shared.domain.exception.ForbiddenException.class)
+                .hasMessageContaining("suspended");
     }
 }

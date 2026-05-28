@@ -10,9 +10,10 @@ import com.carbro.auth.domain.model.OtpToken;
 import com.carbro.auth.domain.model.Role;
 import com.carbro.auth.domain.model.TokenPair;
 import com.carbro.auth.domain.model.User;
+import com.carbro.auth.application.port.out.TokenPort;
 import com.carbro.shared.domain.exception.DomainException;
+import com.carbro.shared.domain.exception.ForbiddenException;
 import com.carbro.shared.domain.exception.NotFoundException;
-import com.carbro.shared.infrastructure.security.JwtTokenProvider;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -28,7 +29,7 @@ public class AuthService implements SendOtpUseCase, VerifyOtpUseCase, RefreshTok
     private final UserRepository userRepository;
     private final OtpRepository otpRepository;
     private final SmsPort smsPort;
-    private final JwtTokenProvider jwtTokenProvider;
+    private final TokenPort jwtTokenProvider;
 
     private static final int OTP_TTL_SECONDS = 300;
     private static final int MAX_ATTEMPTS = 3;
@@ -69,6 +70,11 @@ public class AuthService implements SendOtpUseCase, VerifyOtpUseCase, RefreshTok
                     return userRepository.save(newUser);
                 });
 
+        // Reject suspended accounts
+        if (!"ACTIVE".equals(user.getStatus())) {
+            throw new ForbiddenException("This account has been suspended");
+        }
+
         return new TokenPair(
                 jwtTokenProvider.generateAccessToken(user.getId(), user.getRole().name()),
                 jwtTokenProvider.generateRefreshToken(user.getId())
@@ -78,6 +84,11 @@ public class AuthService implements SendOtpUseCase, VerifyOtpUseCase, RefreshTok
     @Override
     public TokenPair refreshToken(String refreshToken) {
         if (!jwtTokenProvider.validateToken(refreshToken)) {
+            throw new DomainException("Invalid or expired refresh token");
+        }
+        // Reject access tokens presented to the refresh endpoint
+        String tokenType = jwtTokenProvider.extractTokenType(refreshToken);
+        if (!"REFRESH".equals(tokenType)) {
             throw new DomainException("Invalid or expired refresh token");
         }
         String userId = jwtTokenProvider.extractUserId(refreshToken);
