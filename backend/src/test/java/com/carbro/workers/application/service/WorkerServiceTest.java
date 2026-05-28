@@ -1,6 +1,7 @@
 package com.carbro.workers.application.service;
 
 import com.carbro.shared.domain.exception.DomainException;
+import com.carbro.workers.application.port.out.NearbyWorkerQuery;
 import com.carbro.workers.application.port.out.WorkerProfileRepository;
 import com.carbro.workers.domain.model.*;
 import org.junit.jupiter.api.*;
@@ -15,13 +16,15 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class WorkerServiceTest {
     @Mock private WorkerProfileRepository workerProfileRepository;
+    @Mock private NearbyWorkerQuery nearbyWorkerQuery;
     private WorkerService workerService;
 
     @BeforeEach
-    void setUp() { workerService = new WorkerService(workerProfileRepository); }
+    void setUp() { workerService = new WorkerService(workerProfileRepository, nearbyWorkerQuery); }
 
     @Test
     void register_shouldCreateWorkerWithPendingApprovalStatus() {
+        when(workerProfileRepository.findByUserId("user-1")).thenReturn(Optional.empty());
         when(workerProfileRepository.save(any())).thenAnswer(inv -> {
             WorkerProfile p = inv.getArgument(0);
             return new WorkerProfile("wp-1", p.getUserId(), p.getWorkerStatus(),
@@ -31,6 +34,26 @@ class WorkerServiceTest {
         WorkerProfile result = workerService.registerWorker("user-1", "John", "+37491000001", "https://s3/photo.jpg");
         assertThat(result.getWorkerStatus()).isEqualTo(WorkerStatus.PENDING_APPROVAL);
         assertThat(result.getOnlineStatus()).isEqualTo(OnlineStatus.OFFLINE);
+    }
+
+    @Test
+    void register_whenAlreadyRegistered_shouldReturnExistingProfile() {
+        WorkerProfile existing = buildWorker("wp-1", WorkerStatus.PENDING_APPROVAL, OnlineStatus.OFFLINE);
+        when(workerProfileRepository.findByUserId("user-1")).thenReturn(Optional.of(existing));
+        WorkerProfile result = workerService.registerWorker("user-1", "John", "+37491000001", "https://s3/photo.jpg");
+        assertThat(result).isEqualTo(existing);
+        verify(workerProfileRepository, never()).save(any());
+    }
+
+    @Test
+    void goOnline_whenAutoOfflined_shouldThrowDomainException() {
+        WorkerProfile autoOfflined = new WorkerProfile("wp-1", "user-1", WorkerStatus.ACTIVE,
+                OnlineStatus.AUTO_OFFLINED, new GeoLocation(0, 0), 0.0, 0, 0, 2, null);
+        when(workerProfileRepository.findByUserId("user-1")).thenReturn(Optional.of(autoOfflined));
+
+        assertThatThrownBy(() -> workerService.updateOnlineStatus("user-1", true))
+                .isInstanceOf(DomainException.class)
+                .hasMessageContaining("reactivate");
     }
 
     @Test

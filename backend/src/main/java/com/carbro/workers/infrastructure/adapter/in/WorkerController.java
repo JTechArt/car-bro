@@ -1,13 +1,15 @@
 package com.carbro.workers.infrastructure.adapter.in;
 
 import com.carbro.shared.infrastructure.web.ApiResponse;
+import com.carbro.workers.application.port.in.GetNearbyWorkersUseCase;
 import com.carbro.workers.application.port.in.RegisterWorkerUseCase;
 import com.carbro.workers.application.port.in.ReactivateWorkerUseCase;
 import com.carbro.workers.application.port.in.UpdateLocationUseCase;
 import com.carbro.workers.application.port.in.UpdateOnlineStatusUseCase;
-import com.carbro.workers.application.port.out.NearbyWorkerQuery;
 import com.carbro.workers.domain.model.WorkerProfile;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -25,11 +27,18 @@ public class WorkerController {
     private final UpdateOnlineStatusUseCase updateOnlineStatusUseCase;
     private final UpdateLocationUseCase updateLocationUseCase;
     private final ReactivateWorkerUseCase reactivateWorkerUseCase;
-    private final NearbyWorkerQuery nearbyWorkerQuery;
+    private final GetNearbyWorkersUseCase getNearbyWorkersUseCase;
 
     public record RegisterRequest(@NotBlank String name, @NotBlank String phone, String idPhotoUrl) {}
     public record OnlineStatusRequest(boolean online) {}
-    public record LocationRequest(double latitude, double longitude) {}
+    public record LocationRequest(
+        @DecimalMin(value = "-90.0", message = "Latitude must be >= -90")
+        @DecimalMax(value = "90.0", message = "Latitude must be <= 90")
+        double latitude,
+        @DecimalMin(value = "-180.0", message = "Longitude must be >= -180")
+        @DecimalMax(value = "180.0", message = "Longitude must be <= 180")
+        double longitude
+    ) {}
 
     @PostMapping("/register")
     public ResponseEntity<ApiResponse<WorkerProfile>> register(
@@ -47,7 +56,7 @@ public class WorkerController {
 
     @PatchMapping("/me/location")
     public ResponseEntity<ApiResponse<Void>> updateLocation(
-            @RequestBody LocationRequest req, Authentication auth) {
+            @Valid @RequestBody LocationRequest req, Authentication auth) {
         updateLocationUseCase.updateLocation(auth.getName(), req.latitude(), req.longitude());
         return ResponseEntity.ok(ApiResponse.ok(null));
     }
@@ -64,6 +73,6 @@ public class WorkerController {
             @RequestParam double longitude,
             @RequestParam(defaultValue = "5.0") double radiusKm) {
         return ResponseEntity.ok(ApiResponse.ok(
-                nearbyWorkerQuery.findNearbyOnlineWorkers(latitude, longitude, radiusKm)));
+                getNearbyWorkersUseCase.getNearbyWorkers(latitude, longitude, radiusKm)));
     }
 }

@@ -11,6 +11,7 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.geo.GeoJsonPoint;
 import org.springframework.data.mongodb.core.index.GeoSpatialIndexType;
 import org.springframework.data.mongodb.core.index.GeoSpatialIndexed;
+import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 @Data
@@ -20,6 +21,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 public class WorkerProfileDocument {
     @Id
     private String id;
+    @Indexed(unique = true)
     private String userId;
     private WorkerStatus workerStatus;
     private OnlineStatus onlineStatus;

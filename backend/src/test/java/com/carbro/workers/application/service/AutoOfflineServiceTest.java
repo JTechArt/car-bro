@@ -1,5 +1,6 @@
 package com.carbro.workers.application.service;
 
+import com.carbro.shared.domain.exception.DomainException;
 import com.carbro.workers.application.port.out.WorkerProfileRepository;
 import com.carbro.workers.domain.model.*;
 import org.junit.jupiter.api.*;
@@ -8,6 +9,7 @@ import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -52,6 +54,17 @@ class AutoOfflineServiceTest {
         verify(workerProfileRepository).save(captor.capture());
         assertThat(captor.getValue().getMissedRequestCount()).isEqualTo(0);
         assertThat(captor.getValue().getOnlineStatus()).isEqualTo(OnlineStatus.ONLINE);
+    }
+
+    @Test
+    void reactivate_whenSuspended_shouldThrowDomainException() {
+        WorkerProfile suspended = new WorkerProfile("wp-1", "user-1", WorkerStatus.SUSPENDED,
+                OnlineStatus.AUTO_OFFLINED, new GeoLocation(0, 0), 0.0, 0, 0, 2, null);
+        when(workerProfileRepository.findByUserId("user-1")).thenReturn(Optional.of(suspended));
+
+        assertThatThrownBy(() -> autoOfflineService.reactivate("user-1"))
+                .isInstanceOf(DomainException.class)
+                .hasMessageContaining("SUSPENDED");
     }
 
     private WorkerProfile buildWorker(String id, OnlineStatus os, int missed) {

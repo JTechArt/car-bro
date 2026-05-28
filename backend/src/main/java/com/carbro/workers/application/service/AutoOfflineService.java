@@ -1,10 +1,12 @@
 package com.carbro.workers.application.service;
 
+import com.carbro.shared.domain.exception.DomainException;
 import com.carbro.shared.domain.exception.NotFoundException;
 import com.carbro.workers.application.port.in.ReactivateWorkerUseCase;
 import com.carbro.workers.application.port.out.WorkerProfileRepository;
 import com.carbro.workers.domain.model.OnlineStatus;
 import com.carbro.workers.domain.model.WorkerProfile;
+import com.carbro.workers.domain.model.WorkerStatus;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -38,6 +40,12 @@ public class AutoOfflineService implements ReactivateWorkerUseCase {
     public void reactivate(String userId) {
         WorkerProfile profile = workerProfileRepository.findByUserId(userId)
                 .orElseThrow(() -> new NotFoundException("Worker profile not found for user: " + userId));
+
+        if (profile.getWorkerStatus() == WorkerStatus.SUSPENDED
+                || profile.getWorkerStatus() == WorkerStatus.REJECTED) {
+            throw new DomainException("Cannot reactivate: account is " + profile.getWorkerStatus());
+        }
+
         workerProfileRepository.save(profile.withMissedRequestCount(0).withOnlineStatus(OnlineStatus.ONLINE));
         log.info("Worker {} reactivated by user {}", profile.getId(), userId);
     }

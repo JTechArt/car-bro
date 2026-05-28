@@ -1,0 +1,17 @@
+# Gradle
+.gradle/
+build/
+/out/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Credentials (never commit)
+firebase-service-account.json
+*.env
+.env*
+
+# OS
+.DS_Store
