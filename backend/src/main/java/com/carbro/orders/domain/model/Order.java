@@ -24,7 +24,7 @@ public class Order {
     private final List<String> addOnIds;
     private final BigDecimal totalPrice;
     private final String promoCode;
-    private final String paymentStatus;
+    private final PaymentStatus paymentStatus;
     private final List<String> completionEvidenceUrls;
     private final Instant createdAt;
     private final Instant updatedAt;

@@ -30,15 +30,11 @@ class OrderServiceTest {
 
     @Test
     void createOrder_shouldReturnOrderWithPendingStatus() {
-        when(orderRepository.save(any())).thenAnswer(inv -> {
-            Order o = inv.getArgument(0);
-            return new Order("ord-1", o.getClientId(), null, o.getAssignmentMode(), o.getStatus(),
-                    o.getLocation(), o.getServiceId(), o.getAddOnIds(), o.getTotalPrice(),
-                    null, "AUTHORIZED", new ArrayList<>(), Instant.now(), Instant.now(), null);
-        });
+        when(orderRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
         Order result = orderService.createOrder("client-1", "service-1", List.of(),
                 new OrderLocation("Test St", 40.18, 44.51), AssignmentMode.AUTO, new BigDecimal("3500"), null);
         assertThat(result.getStatus()).isEqualTo(OrderStatus.PENDING);
+        assertThat(result.getPaymentStatus()).isEqualTo(PaymentStatus.AUTHORIZED);
         verify(paymentPort).authorizePayment(any(), eq(new BigDecimal("3500")));
     }
 
@@ -74,7 +70,7 @@ class OrderServiceTest {
     void completeOrder_withEvidence_shouldCapturePaymentAndSetCompleted() {
         Order order = new Order("ord-1", "client-1", "worker-1", AssignmentMode.AUTO,
                 OrderStatus.IN_PROGRESS, new OrderLocation("addr", 0, 0), "svc-1",
-                List.of(), new BigDecimal("3500"), null, "AUTHORIZED",
+                List.of(), new BigDecimal("3500"), null, PaymentStatus.AUTHORIZED,
                 List.of("https://s3/photo.jpg"), Instant.now(), Instant.now(), null);
         when(orderRepository.findById("ord-1")).thenReturn(Optional.of(order));
         when(orderRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
@@ -104,7 +100,7 @@ class OrderServiceTest {
     private Order buildOrder(String id, OrderStatus status) {
         return new Order(id, "client-1", null, AssignmentMode.AUTO, status,
                 new OrderLocation("addr", 0, 0), "svc-1", List.of(),
-                new BigDecimal("3500"), null, "AUTHORIZED", new ArrayList<>(),
+                new BigDecimal("3500"), null, PaymentStatus.AUTHORIZED, new ArrayList<>(),
                 Instant.now(), Instant.now(), null);
     }
 }

@@ -4,6 +4,7 @@ import com.carbro.orders.domain.model.AssignmentMode;
 import com.carbro.orders.domain.model.Order;
 import com.carbro.orders.domain.model.OrderLocation;
 import com.carbro.orders.domain.model.OrderStatus;
+import com.carbro.orders.domain.model.PaymentStatus;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -33,7 +34,7 @@ public class OrderDocument {
     private List<String> addOnIds;
     private BigDecimal totalPrice;
     private String promoCode;
-    private String paymentStatus;
+    private PaymentStatus paymentStatus;
     private List<String> completionEvidenceUrls;
     private Instant createdAt;
     private Instant updatedAt;

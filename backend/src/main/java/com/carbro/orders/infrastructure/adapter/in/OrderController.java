@@ -1,10 +1,10 @@
 package com.carbro.orders.infrastructure.adapter.in;
 
+import com.carbro.orders.application.port.in.AddEvidenceUseCase;
 import com.carbro.orders.application.port.in.CancelOrderUseCase;
 import com.carbro.orders.application.port.in.CreateOrderUseCase;
+import com.carbro.orders.application.port.in.QueryOrderUseCase;
 import com.carbro.orders.application.port.in.UpdateOrderStatusUseCase;
-import com.carbro.orders.application.port.out.OrderRepository;
-import com.carbro.orders.application.service.OrderService;
 import com.carbro.orders.domain.model.AssignmentMode;
 import com.carbro.orders.domain.model.Order;
 import com.carbro.orders.domain.model.OrderLocation;
@@ -31,8 +31,8 @@ public class OrderController {
     private final CreateOrderUseCase createOrderUseCase;
     private final UpdateOrderStatusUseCase updateOrderStatusUseCase;
     private final CancelOrderUseCase cancelOrderUseCase;
-    private final OrderService orderService;
-    private final OrderRepository orderRepository;
+    private final QueryOrderUseCase queryOrderUseCase;
+    private final AddEvidenceUseCase addEvidenceUseCase;
 
     public record CreateOrderRequest(
             @NotBlank String serviceId,
@@ -59,7 +59,7 @@ public class OrderController {
 
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<Order>> getOrder(@PathVariable String id) {
-        Order order = orderRepository.findById(id)
+        Order order = queryOrderUseCase.findById(id)
                 .orElseThrow(() -> new NotFoundException("Order not found: " + id));
         return ResponseEntity.ok(ApiResponse.ok(order));
     }
@@ -79,11 +79,11 @@ public class OrderController {
     @PostMapping("/{id}/evidence")
     public ResponseEntity<ApiResponse<Order>> addEvidence(
             @PathVariable String id, @Valid @RequestBody EvidenceRequest req) {
-        return ResponseEntity.ok(ApiResponse.ok(orderService.addEvidence(id, req.evidenceUrl())));
+        return ResponseEntity.ok(ApiResponse.ok(addEvidenceUseCase.addEvidence(id, req.evidenceUrl())));
     }
 
     @GetMapping("/my")
     public ResponseEntity<ApiResponse<List<Order>>> myOrders(Authentication auth) {
-        return ResponseEntity.ok(ApiResponse.ok(orderRepository.findByClientId(auth.getName())));
+        return ResponseEntity.ok(ApiResponse.ok(queryOrderUseCase.findByClientId(auth.getName())));
     }
 }

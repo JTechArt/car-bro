@@ -1,7 +1,9 @@
 package com.carbro.orders.application.service;
 
+import com.carbro.orders.application.port.in.AddEvidenceUseCase;
 import com.carbro.orders.application.port.in.CancelOrderUseCase;
 import com.carbro.orders.application.port.in.CreateOrderUseCase;
+import com.carbro.orders.application.port.in.QueryOrderUseCase;
 import com.carbro.orders.application.port.in.UpdateOrderStatusUseCase;
 import com.carbro.orders.application.port.out.OrderRepository;
 import com.carbro.orders.application.port.out.PaymentPort;
@@ -10,6 +12,7 @@ import com.carbro.orders.domain.model.AssignmentMode;
 import com.carbro.orders.domain.model.Order;
 import com.carbro.orders.domain.model.OrderLocation;
 import com.carbro.orders.domain.model.OrderStatus;
+import com.carbro.orders.domain.model.PaymentStatus;
 import com.carbro.shared.domain.exception.DomainException;
 import com.carbro.shared.domain.exception.NotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -20,11 +23,14 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class OrderService implements CreateOrderUseCase, UpdateOrderStatusUseCase, CancelOrderUseCase {
+public class OrderService implements CreateOrderUseCase, UpdateOrderStatusUseCase,
+        CancelOrderUseCase, QueryOrderUseCase, AddEvidenceUseCase {
 
     private final OrderRepository orderRepository;
     private final PaymentPort paymentPort;
@@ -34,13 +40,13 @@ public class OrderService implements CreateOrderUseCase, UpdateOrderStatusUseCas
     public Order createOrder(String clientId, String serviceId, List<String> addOnIds,
                              OrderLocation location, AssignmentMode assignmentMode,
                              BigDecimal totalPrice, String promoCode) {
-        Order order = new Order(null, clientId, null, assignmentMode, OrderStatus.PENDING,
+        String orderId = UUID.randomUUID().toString();
+        paymentPort.authorizePayment(orderId, totalPrice);
+        Order order = new Order(orderId, clientId, null, assignmentMode, OrderStatus.PENDING,
                 location, serviceId, addOnIds != null ? addOnIds : List.of(),
-                totalPrice, promoCode, "PENDING_AUTHORIZATION", new ArrayList<>(),
+                totalPrice, promoCode, PaymentStatus.AUTHORIZED, new ArrayList<>(),
                 Instant.now(), Instant.now(), null);
-        Order saved = orderRepository.save(order);
-        paymentPort.authorizePayment(saved.getId(), totalPrice);
-        return orderRepository.save(saved.withPaymentStatus("AUTHORIZED"));
+        return orderRepository.save(order);
     }
 
     @Override
@@ -58,8 +64,10 @@ public class OrderService implements CreateOrderUseCase, UpdateOrderStatusUseCas
         if (!order.canTransitionTo(OrderStatus.ASSIGNED)) {
             throw new DomainException("Cannot assign worker to order in status: " + order.getStatus());
         }
-        return orderRepository.save(order.withStatus(OrderStatus.ASSIGNED)
+        Order assigned = orderRepository.save(order.withStatus(OrderStatus.ASSIGNED)
                 .withWorkerId(workerId).withUpdatedAt(Instant.now()));
+        workerNotificationPort.notifyWorker(workerId, orderId);
+        return assigned;
     }
 
     @Override
@@ -81,6 +89,7 @@ public class OrderService implements CreateOrderUseCase, UpdateOrderStatusUseCas
     @Override
     public Order cancelOrder(String orderId, String requesterId, String reason) {
         Order order = getOrder(orderId);
+        log.info("Order {} cancelled by {} for reason: {}", orderId, requesterId, reason);
         if (!order.canTransitionTo(OrderStatus.CANCELLED)) {
             throw new DomainException("Cannot cancel order in status: " + order.getStatus());
         }
@@ -92,11 +101,27 @@ public class OrderService implements CreateOrderUseCase, UpdateOrderStatusUseCas
         return cancelled;
     }
 
+    @Override
     public Order addEvidence(String orderId, String evidenceUrl) {
         Order order = getOrder(orderId);
         List<String> urls = new ArrayList<>(order.getCompletionEvidenceUrls());
         urls.add(evidenceUrl);
         return orderRepository.save(order.withCompletionEvidenceUrls(urls).withUpdatedAt(Instant.now()));
+    }
+
+    @Override
+    public Optional<Order> findById(String orderId) {
+        return orderRepository.findById(orderId);
+    }
+
+    @Override
+    public List<Order> findByClientId(String clientId) {
+        return orderRepository.findByClientId(clientId);
+    }
+
+    @Override
+    public List<Order> findByWorkerId(String workerId) {
+        return orderRepository.findByWorkerId(workerId);
     }
 
     private Order getOrder(String orderId) {
