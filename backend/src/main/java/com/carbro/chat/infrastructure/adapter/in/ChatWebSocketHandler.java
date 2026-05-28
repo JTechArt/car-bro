@@ -13,13 +13,20 @@ import java.security.Principal;
 public class ChatWebSocketHandler {
     private final SendMessageUseCase sendMessageUseCase;
 
-    public record SendMessagePayload(String body, String senderRole) {}
+    public record SendMessagePayload(String body) {}
 
     @MessageMapping("/chat/{chatId}/send")
     public void handleMessage(@DestinationVariable String chatId,
                                @Payload SendMessagePayload payload, Principal principal) {
         if (principal == null) { log.warn("Unauthenticated chat message ignored"); return; }
-        sendMessageUseCase.sendMessage(chatId, principal.getName(),
-                payload.senderRole() != null ? payload.senderRole() : "CLIENT", payload.body());
+        String senderRole = "CLIENT";
+        if (principal instanceof org.springframework.security.authentication.UsernamePasswordAuthenticationToken token) {
+            senderRole = token.getAuthorities().stream()
+                    .map(a -> a.getAuthority())
+                    .filter(a -> a.startsWith("ROLE_"))
+                    .map(a -> a.substring(5))
+                    .findFirst().orElse("CLIENT");
+        }
+        sendMessageUseCase.sendMessage(chatId, principal.getName(), senderRole, payload.body());
     }
 }
