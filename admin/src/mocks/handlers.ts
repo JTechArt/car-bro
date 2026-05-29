@@ -64,4 +64,12 @@ export const handlers = [
   http.get('/api/clients/:id', ({ params }) => HttpResponse.json({ id: params.id, name: 'Test Client', phone: '+37477000001', ordersCount: 5, rating: 4.6, disputesFiled: 0, joinedAt: '2024-01-01T00:00:00Z', status: 'ACTIVE' })),
   http.patch('/api/admin/clients/:id/suspend', ({ params }) => HttpResponse.json({ id: params.id, status: 'SUSPENDED' })),
   http.patch('/api/admin/clients/:id/reactivate', ({ params }) => HttpResponse.json({ id: params.id, status: 'ACTIVE' })),
+  http.get('/api/chat/:chatId/messages', () => HttpResponse.json([])),
+  http.post('/api/chat/support/:chatId/messages', () => HttpResponse.json({ id: 'msg1', chatId: 'c1', senderId: 'admin', senderName: 'Admin', body: 'Hello', sentAt: new Date().toISOString(), isAdmin: true })),
+  http.post('/api/chat/workers/:chatId/messages', () => HttpResponse.json({ id: 'msg1', chatId: 'c1', senderId: 'admin', senderName: 'Admin', body: 'Hello', sentAt: new Date().toISOString(), isAdmin: true })),
+  http.patch('/api/admin/services/:id', ({ params }) => HttpResponse.json({ id: params.id, active: true })),
+  http.post('/api/admin/services', () => HttpResponse.json({ id: 'svc-new', name: 'New Service', type: 'FIXED', price: 3000, durationMinutes: 30, displayOrder: 1, active: true })),
+  http.post('/api/admin/payouts/process', () => HttpResponse.json({ processed: true })),
+  http.post('/api/admin/promos', () => HttpResponse.json({ id: 'promo-new', code: 'TEST10', discountType: 'PERCENT', value: 10, maxUses: 100, usedCount: 0, expiresAt: '2025-12-31T00:00:00Z', status: 'ACTIVE', active: true })),
+  http.delete('/api/admin/promos/:id', () => HttpResponse.json({ id: 'promo-1', active: false })),
 ];
