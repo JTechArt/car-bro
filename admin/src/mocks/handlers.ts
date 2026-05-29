@@ -14,7 +14,7 @@ export const handlers = [
   ),
   http.get('/api/orders', () => HttpResponse.json({ data: [], total: 0 })),
   http.get('/api/orders/:id', ({ params }) =>
-    HttpResponse.json({ id: params.id, clientName: 'Test Client', workerName: 'Test Worker', service: 'Basic Wash', status: 'COMPLETED', amount: 5000, assignmentMode: 'AUTO', createdAt: '2024-01-01T00:00:00Z', timeline: [], evidence: [] })
+    HttpResponse.json({ id: params.id, clientName: 'Test Client', workerName: 'Test Worker', service: 'Basic Wash', status: 'COMPLETED', amount: 5000, assignmentMode: 'AUTO', createdAt: '2024-01-01T00:00:00Z', timeline: [{ step: 'PLACED', label: 'Order Placed', timestamp: '2024-01-01T10:00:00Z' }], evidence: [] })
   ),
   http.get('/api/disputes', () => HttpResponse.json({ data: [], total: 0 })),
   http.get('/api/disputes/:id', ({ params }) =>
@@ -57,4 +57,7 @@ export const handlers = [
   http.patch('/api/admin/workers/:id', ({ params }) =>
     HttpResponse.json({ id: params.id, equipment: 'Updated equipment' })
   ),
+  http.patch('/api/admin/orders/:id/reassign', () => HttpResponse.json({ status: 'ASSIGNED' })),
+  http.patch('/api/admin/orders/:id/force-cancel', () => HttpResponse.json({ status: 'CANCELLED' })),
+  http.post('/api/admin/orders/:id/refund', () => HttpResponse.json({ status: 'REFUNDED' })),
 ];
