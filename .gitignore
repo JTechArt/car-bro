@@ -1,50 +1,110 @@
-# Dependencies
+# ─── Node / JavaScript ───────────────────────────────────────────────────────
 node_modules/
 .pnp
 .pnp.js
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.npm
+.yarn/cache
+.yarn/unplugged
+.yarn/build-state.yml
+.yarn/install-state.gz
 
-# Build output
+# Root-level package files (each subproject manages its own)
+/package.json
+/package-lock.json
+
+# ─── Build output ────────────────────────────────────────────────────────────
 dist/
 build/
 out/
 .next/
 .nuxt/
 
-# Vite
+# ─── Vite ────────────────────────────────────────────────────────────────────
 .vite/
 
-# Environment variables
+# ─── TypeScript ──────────────────────────────────────────────────────────────
+*.tsbuildinfo
+
+# ─── Environment variables ───────────────────────────────────────────────────
 .env
 .env.local
 .env.*.local
+.env.production
 *.local
 
-# Test coverage
+# ─── Test coverage ───────────────────────────────────────────────────────────
 coverage/
 .nyc_output/
+*.lcov
 
-# Gradle / Java build artifacts
+# ─── Gradle / Java (backend) ─────────────────────────────────────────────────
 backend/build/
 backend/.gradle/
 backend/out/
+backend/.kotlin/
 
-# Credentials — NEVER commit these
+# ─── Flutter (client-app, worker-app) ────────────────────────────────────────
+# Dart / Flutter generated
+**/.dart_tool/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+**/.pub-cache/
+**/.pub/
+**/flutter_*.stamp
+**/generated_plugin_registrant.dart
+# Flutter build artifacts
+client-app/build/
+worker-app/build/
+# Android / iOS platform
+**/android/local.properties
+**/android/.gradle/
+**/android/key.properties
+**/ios/Flutter/flutter_export_environment.sh
+**/ios/.symlinks/
+**/ios/Pods/
+**/macos/.symlinks/
+**/macos/Pods/
+**/linux/flutter/generated_plugin_registrant.cc
+**/windows/flutter/generated_plugin_registrant.cc
+
+# ─── Credentials — NEVER commit ──────────────────────────────────────────────
 firebase-service-account.json
+google-services.json
+GoogleService-Info.plist
 *.pem
 *.key
 *.p12
+*.jks
+*.keystore
 
-# IDE
+# ─── IDE ─────────────────────────────────────────────────────────────────────
 .idea/
 *.iml
-.vscode/settings.json
+*.iws
+.vscode/
+!.vscode/settings.json
+!.vscode/extensions.json
 
-# OS
+# ─── OS ──────────────────────────────────────────────────────────────────────
 .DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
 Thumbs.db
+desktop.ini
 
-# Logs
+# ─── Logs ────────────────────────────────────────────────────────────────────
 *.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
+logs/
+
+# ─── Misc ────────────────────────────────────────────────────────────────────
+*.tmp
+*.temp
+*.swp
+*.swo
+*~

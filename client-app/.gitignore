@@ -1,0 +1,59 @@
+# ─── Dart / Flutter generated ────────────────────────────────────────────────
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+flutter_*.stamp
+generated_plugin_registrant.dart
+
+# ─── Build output ────────────────────────────────────────────────────────────
+build/
+
+# ─── Android ─────────────────────────────────────────────────────────────────
+android/local.properties
+android/.gradle/
+android/key.properties
+android/app/google-services.json
+
+# ─── iOS ─────────────────────────────────────────────────────────────────────
+ios/Flutter/flutter_export_environment.sh
+ios/Flutter/Generated.xcconfig
+ios/.symlinks/
+ios/Pods/
+ios/Runner/GoogleService-Info.plist
+
+# ─── macOS ───────────────────────────────────────────────────────────────────
+macos/.symlinks/
+macos/Pods/
+macos/Flutter/GeneratedPluginRegistrant.swift
+
+# ─── Linux / Windows ─────────────────────────────────────────────────────────
+linux/flutter/generated_plugin_registrant.cc
+linux/flutter/generated_plugin_registrant.h
+windows/flutter/generated_plugin_registrant.cc
+windows/flutter/generated_plugin_registrant.h
+
+# ─── Credentials — NEVER commit ──────────────────────────────────────────────
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+firebase-service-account.json
+google-services.json
+GoogleService-Info.plist
+
+# ─── Environment ─────────────────────────────────────────────────────────────
+.env
+.env.*
+*.env
+
+# ─── IDE ─────────────────────────────────────────────────────────────────────
+.idea/
+*.iml
+.vscode/
+
+# ─── OS ──────────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db

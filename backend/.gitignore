@@ -1,17 +1,41 @@
-# Gradle
+# ─── Gradle build artifacts ──────────────────────────────────────────────────
 .gradle/
 build/
-/out/
+out/
+.kotlin/
 
-# IDE
+# ─── Java ────────────────────────────────────────────────────────────────────
+*.class
+*.jar
+*.war
+*.ear
+hs_err_pid*
+
+# ─── Spring Boot ─────────────────────────────────────────────────────────────
+HELP.md
+
+# ─── Environment variables ───────────────────────────────────────────────────
+.env
+.env.*
+*.env
+application-local.yml
+application-local.properties
+
+# ─── Credentials — NEVER commit ──────────────────────────────────────────────
+firebase-service-account.json
+google-services.json
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+
+# ─── IDE ─────────────────────────────────────────────────────────────────────
 .idea/
 *.iml
+*.iws
 .vscode/
 
-# Credentials (never commit)
-firebase-service-account.json
-*.env
-.env*
-
-# OS
+# ─── OS ──────────────────────────────────────────────────────────────────────
 .DS_Store
+Thumbs.db
