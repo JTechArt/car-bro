@@ -72,4 +72,5 @@ export const handlers = [
   http.post('/api/admin/payouts/process', () => HttpResponse.json({ processed: true })),
   http.post('/api/admin/promos', () => HttpResponse.json({ id: 'promo-new', code: 'TEST10', discountType: 'PERCENT', value: 10, maxUses: 100, usedCount: 0, expiresAt: '2025-12-31T00:00:00Z', status: 'ACTIVE', active: true })),
   http.delete('/api/admin/promos/:id', () => HttpResponse.json({ id: 'promo-1', active: false })),
+  http.put('/api/admin/config/:key', ({ params }) => HttpResponse.json({ key: params.key, value: '3', description: 'Updated' })),
 ];
