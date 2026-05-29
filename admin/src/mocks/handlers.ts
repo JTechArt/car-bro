@@ -39,4 +39,22 @@ export const handlers = [
   http.get('/api/chat/support', () => HttpResponse.json([])),
   http.get('/api/chat/workers', () => HttpResponse.json([])),
   http.get('/api/badges', () => HttpResponse.json({ openDisputes: 0, unreadSupportMessages: 0, unreadWorkerMessages: 0 })),
+  http.patch('/api/admin/workers/:id/approve', ({ params }) =>
+    HttpResponse.json({ id: params.id, name: 'Test Worker', phone: '+37491000000', status: 'ACTIVE', rating: 0, jobsCompleted: 0, strikes: 0, joinedAt: '2024-01-01T00:00:00Z' })
+  ),
+  http.patch('/api/admin/workers/:id/reject', ({ params }) =>
+    HttpResponse.json({ id: params.id, status: 'REJECTED' })
+  ),
+  http.patch('/api/admin/workers/:id/suspend', ({ params }) =>
+    HttpResponse.json({ id: params.id, status: 'SUSPENDED' })
+  ),
+  http.patch('/api/admin/workers/:id/reactivate', ({ params }) =>
+    HttpResponse.json({ id: params.id, status: 'ACTIVE' })
+  ),
+  http.patch('/api/admin/workers/:id/clear-strikes', ({ params }) =>
+    HttpResponse.json({ id: params.id, strikes: 0 })
+  ),
+  http.patch('/api/admin/workers/:id', ({ params }) =>
+    HttpResponse.json({ id: params.id, equipment: 'Updated equipment' })
+  ),
 ];
