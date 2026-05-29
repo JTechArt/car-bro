@@ -60,4 +60,8 @@ export const handlers = [
   http.patch('/api/admin/orders/:id/reassign', () => HttpResponse.json({ status: 'ASSIGNED' })),
   http.patch('/api/admin/orders/:id/force-cancel', () => HttpResponse.json({ status: 'CANCELLED' })),
   http.post('/api/admin/orders/:id/refund', () => HttpResponse.json({ status: 'REFUNDED' })),
+  http.patch('/api/admin/disputes/:id/resolve', () => HttpResponse.json({ id: 'd1', status: 'RESOLVED' })),
+  http.get('/api/clients/:id', ({ params }) => HttpResponse.json({ id: params.id, name: 'Test Client', phone: '+37477000001', ordersCount: 5, rating: 4.6, disputesFiled: 0, joinedAt: '2024-01-01T00:00:00Z', status: 'ACTIVE' })),
+  http.patch('/api/admin/clients/:id/suspend', ({ params }) => HttpResponse.json({ id: params.id, status: 'SUSPENDED' })),
+  http.patch('/api/admin/clients/:id/reactivate', ({ params }) => HttpResponse.json({ id: params.id, status: 'ACTIVE' })),
 ];
