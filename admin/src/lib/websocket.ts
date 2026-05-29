@@ -1,6 +1,10 @@
 import { Client } from '@stomp/stompjs';
 import SockJS from 'sockjs-client';
 
+/**
+ * Module-level STOMP singleton.
+ * In tests, call disconnectWebSocket() in afterEach to prevent state leakage between tests.
+ */
 let stompClient: Client | null = null;
 
 export function connectWebSocket(token: string): Client {

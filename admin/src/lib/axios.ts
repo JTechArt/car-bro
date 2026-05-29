@@ -17,7 +17,10 @@ apiClient.interceptors.response.use(
   (error) => {
     if (error.response?.status === 401) {
       useAuthStore.getState().logout();
-      window.location.href = '/login';
+      // Use replace to avoid history entry; guard for SSR/test environments
+      if (typeof window !== 'undefined') {
+        window.location.replace('/login');
+      }
     }
     return Promise.reject(error);
   }
