@@ -1,0 +1,42 @@
+import { http, HttpResponse } from 'msw';
+
+export const handlers = [
+  http.post('/api/auth/admin/login', () =>
+    HttpResponse.json({ token: 'mock-jwt-token', admin: { id: '1', email: 'admin@carbro.am', name: 'Admin User' } })
+  ),
+  http.get('/api/dashboard/stats', () =>
+    HttpResponse.json({ activeOrders: 12, onlineWorkers: 8, todayRevenue: 145000, completedToday: 23, cancelledToday: 2, openDisputes: 3, pendingApprovals: 5, autoOfflinedWorkers: 1 })
+  ),
+  http.get('/api/dashboard/recent-orders', () => HttpResponse.json([])),
+  http.get('/api/workers', () => HttpResponse.json({ data: [], total: 0 })),
+  http.get('/api/workers/:id', ({ params }) =>
+    HttpResponse.json({ id: params.id, name: 'Test Worker', phone: '+37491000000', status: 'ACTIVE', rating: 4.8, jobsCompleted: 100, strikes: 0, joinedAt: '2024-01-01T00:00:00Z' })
+  ),
+  http.get('/api/orders', () => HttpResponse.json({ data: [], total: 0 })),
+  http.get('/api/orders/:id', ({ params }) =>
+    HttpResponse.json({ id: params.id, clientName: 'Test Client', workerName: 'Test Worker', service: 'Basic Wash', status: 'COMPLETED', amount: 5000, assignmentMode: 'AUTO', createdAt: '2024-01-01T00:00:00Z', timeline: [], evidence: [] })
+  ),
+  http.get('/api/disputes', () => HttpResponse.json({ data: [], total: 0 })),
+  http.get('/api/disputes/:id', ({ params }) =>
+    HttpResponse.json({ id: params.id, clientName: 'Test Client', workerName: 'Test Worker', reason: 'QUALITY', status: 'OPEN', createdAt: '2024-01-01T00:00:00Z', evidence: [], adminNote: '' })
+  ),
+  http.get('/api/clients', () => HttpResponse.json({ data: [], total: 0 })),
+  http.get('/api/services', () => HttpResponse.json([])),
+  http.get('/api/payouts', () => HttpResponse.json([])),
+  http.get('/api/promos', () => HttpResponse.json([])),
+  http.get('/api/analytics/revenue', () => HttpResponse.json([])),
+  http.get('/api/analytics/order-stats', () => HttpResponse.json({ completed: 0, cancelled: 0, disputed: 0 })),
+  http.get('/api/analytics/assignment-modes', () => HttpResponse.json({ AUTO: 0, BROADCAST: 0, PICK: 0 })),
+  http.get('/api/analytics/top-workers', () => HttpResponse.json([])),
+  http.get('/api/config', () => HttpResponse.json([
+    { key: 'auto_offline_threshold', value: '2', description: 'Missed requests before auto-offline' },
+    { key: 'broadcast_radius_km', value: '5', description: 'Default broadcast radius' },
+    { key: 'dispute_window_hours', value: '48', description: 'Hours to dispute' },
+    { key: 'payout_percentage', value: '80', description: 'Payout %' },
+    { key: 'review_window_hours', value: '24', description: 'Review window' },
+    { key: 'strike_threshold', value: '3', description: 'Strike threshold' },
+  ])),
+  http.get('/api/chat/support', () => HttpResponse.json([])),
+  http.get('/api/chat/workers', () => HttpResponse.json([])),
+  http.get('/api/badges', () => HttpResponse.json({ openDisputes: 0, unreadSupportMessages: 0, unreadWorkerMessages: 0 })),
+];
