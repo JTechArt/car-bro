@@ -7,6 +7,13 @@ import '../../features/auth/presentation/screens/otp_screen.dart';
 import '../../features/auth/presentation/providers/auth_provider.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/services/presentation/screens/service_selection_screen.dart';
+import '../../features/assignment/presentation/screens/assignment_mode_screen.dart';
+import '../../features/assignment/presentation/screens/auto_assign_screen.dart';
+import '../../features/assignment/presentation/screens/broadcast_screen.dart';
+import '../../features/assignment/presentation/screens/client_pick_screen.dart';
+import '../../features/orders/presentation/screens/order_tracking_screen.dart';
+import '../../features/chat/presentation/screens/chat_screen.dart';
+import '../../features/chat/presentation/screens/support_chat_screen.dart';
 
 // Stub page for routes not yet implemented
 class _StubPage extends StatelessWidget {
@@ -45,13 +52,13 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
       GoRoute(path: '/services', builder: (_, __) => const ServiceSelectionScreen()),
-      GoRoute(path: '/assignment-mode', builder: (_, __) => const _StubPage('Assignment Mode')),
-      GoRoute(path: '/auto-assign', builder: (_, __) => const _StubPage('Auto Assign')),
-      GoRoute(path: '/broadcast', builder: (_, __) => const _StubPage('Broadcast')),
-      GoRoute(path: '/client-pick', builder: (_, __) => const _StubPage('Pick Washer')),
-      GoRoute(path: '/order-tracking/:id', builder: (_, __) => const _StubPage('Order Tracking')),
-      GoRoute(path: '/chat/:id', builder: (_, __) => const _StubPage('Chat')),
-      GoRoute(path: '/support-chat', builder: (_, __) => const _StubPage('Support Chat')),
+      GoRoute(path: '/assignment-mode', builder: (_, __) => const AssignmentModeScreen()),
+      GoRoute(path: '/auto-assign', builder: (_, __) => const AutoAssignScreen()),
+      GoRoute(path: '/broadcast', builder: (_, __) => const BroadcastScreen()),
+      GoRoute(path: '/client-pick', builder: (_, __) => const ClientPickScreen()),
+      GoRoute(path: '/order-tracking/:id', builder: (_, state) => OrderTrackingScreen(orderId: state.pathParameters['id']!)),
+      GoRoute(path: '/chat/:id', builder: (_, state) => ChatScreen(chatId: state.pathParameters['id']!, otherPartyName: 'Armen K.', otherPartyPhone: '+37491234567')),
+      GoRoute(path: '/support-chat', builder: (_, __) => const SupportChatScreen()),
       GoRoute(path: '/order-complete/:id', builder: (_, __) => const _StubPage('Order Complete')),
       GoRoute(path: '/review/:id', builder: (_, __) => const _StubPage('Review')),
       GoRoute(path: '/dispute/:id', builder: (_, __) => const _StubPage('Dispute')),
