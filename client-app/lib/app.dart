@@ -1,27 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/theme/app_theme.dart';
+import 'core/router/app_router.dart';
 
-class CarBroApp extends StatelessWidget {
+class CarBroApp extends ConsumerWidget {
   const CarBroApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
+  Widget build(BuildContext context, WidgetRef ref) {
+    final router = ref.watch(routerProvider);
+    return MaterialApp.router(
       title: 'Car-bro',
       theme: AppTheme.light,
-      home: const Scaffold(
-        body: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.local_car_wash, size: 64, color: Color(0xFF1E88E5)),
-              SizedBox(height: 16),
-              Text('Car-bro', style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
-              Text('Bootstrap complete ✓', style: TextStyle(color: Colors.grey)),
-            ],
-          ),
-        ),
-      ),
+      routerConfig: router,
     );
   }
 }
