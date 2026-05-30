@@ -7,6 +7,8 @@ import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/otp_screen.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/availability/presentation/screens/auto_offlined_screen.dart';
+import '../../features/requests/data/models/incoming_request_model.dart';
+import '../../features/requests/presentation/screens/incoming_request_screen.dart';
 
 // Stub pages for routes not yet implemented
 class _StubPage extends StatelessWidget {
@@ -35,7 +37,11 @@ final routerProvider = Provider<GoRouter>((ref) => GoRouter(
     GoRoute(path: '/profile', builder: (_, __) => const _StubPage('Profile')),
     GoRoute(
       path: '/incoming-request',
-      builder: (_, __) => const _StubPage('Incoming Request'),
+      builder: (_, state) {
+        final request = state.extra as IncomingRequestModel?;
+        if (request == null) return const _StubPage('Incoming Request');
+        return IncomingRequestScreen(request: request);
+      },
     ),
     GoRoute(
       path: '/active-order/:id',
