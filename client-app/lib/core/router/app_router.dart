@@ -5,6 +5,8 @@ import '../../features/auth/presentation/screens/onboarding_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/otp_screen.dart';
 import '../../features/auth/presentation/providers/auth_provider.dart';
+import '../../features/home/presentation/screens/home_screen.dart';
+import '../../features/services/presentation/screens/service_selection_screen.dart';
 
 // Stub page for routes not yet implemented
 class _StubPage extends StatelessWidget {
@@ -36,13 +38,13 @@ final routerProvider = Provider<GoRouter>((ref) {
       ShellRoute(
         builder: (context, state, child) => _MainScaffold(child: child),
         routes: [
-          GoRoute(path: '/home', builder: (_, __) => const _StubPage('Home')),
+          GoRoute(path: '/home', builder: (_, __) => const HomeScreen()),
           GoRoute(path: '/orders', builder: (_, __) => const _StubPage('Orders')),
           GoRoute(path: '/notifications', builder: (_, __) => const _StubPage('Notifications')),
           GoRoute(path: '/profile', builder: (_, __) => const _StubPage('Profile')),
         ],
       ),
-      GoRoute(path: '/services', builder: (_, __) => const _StubPage('Services')),
+      GoRoute(path: '/services', builder: (_, __) => const ServiceSelectionScreen()),
       GoRoute(path: '/assignment-mode', builder: (_, __) => const _StubPage('Assignment Mode')),
       GoRoute(path: '/auto-assign', builder: (_, __) => const _StubPage('Auto Assign')),
       GoRoute(path: '/broadcast', builder: (_, __) => const _StubPage('Broadcast')),
