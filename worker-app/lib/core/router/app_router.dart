@@ -5,6 +5,8 @@ import '../../features/auth/presentation/screens/registration_screen.dart';
 import '../../features/auth/presentation/screens/pending_approval_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/otp_screen.dart';
+import '../../features/home/presentation/screens/home_screen.dart';
+import '../../features/availability/presentation/screens/auto_offlined_screen.dart';
 
 // Stub pages for routes not yet implemented
 class _StubPage extends StatelessWidget {
@@ -27,7 +29,7 @@ final routerProvider = Provider<GoRouter>((ref) => GoRouter(
       path: '/otp',
       builder: (_, state) => OtpScreen(phone: state.extra as String),
     ),
-    GoRoute(path: '/home', builder: (_, __) => const _StubPage('Home')),
+    GoRoute(path: '/home', builder: (_, __) => const HomeScreen()),
     GoRoute(path: '/earnings', builder: (_, __) => const _StubPage('Earnings')),
     GoRoute(path: '/order-history', builder: (_, __) => const _StubPage('Order History')),
     GoRoute(path: '/profile', builder: (_, __) => const _StubPage('Profile')),
@@ -57,7 +59,7 @@ final routerProvider = Provider<GoRouter>((ref) => GoRouter(
     ),
     GoRoute(
       path: '/auto-offlined',
-      builder: (_, __) => const _StubPage('Auto Offlined'),
+      builder: (_, __) => const AutoOfflinedScreen(),
     ),
   ],
 ));
