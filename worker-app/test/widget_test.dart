@@ -7,6 +7,7 @@ void main() {
     await tester.pumpWidget(
       const ProviderScope(child: CarBroWorkerApp()),
     );
-    expect(find.text('Car-bro Worker'), findsOneWidget);
+    await tester.pump(); // allow router to settle
+    expect(find.text('Car-bro Washer'), findsOneWidget);
   });
 }

@@ -1,0 +1,63 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import '../../features/auth/presentation/screens/registration_screen.dart';
+import '../../features/auth/presentation/screens/pending_approval_screen.dart';
+import '../../features/auth/presentation/screens/login_screen.dart';
+import '../../features/auth/presentation/screens/otp_screen.dart';
+
+// Stub pages for routes not yet implemented
+class _StubPage extends StatelessWidget {
+  final String title;
+  const _StubPage(this.title);
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(title)),
+    body: Center(child: Text('$title — coming soon', style: const TextStyle(color: Colors.grey))),
+  );
+}
+
+final routerProvider = Provider<GoRouter>((ref) => GoRouter(
+  initialLocation: '/login',
+  routes: [
+    GoRoute(path: '/register', builder: (_, __) => const RegistrationScreen()),
+    GoRoute(path: '/login', builder: (_, __) => const LoginScreen()),
+    GoRoute(path: '/pending', builder: (_, __) => const PendingApprovalScreen()),
+    GoRoute(
+      path: '/otp',
+      builder: (_, state) => OtpScreen(phone: state.extra as String),
+    ),
+    GoRoute(path: '/home', builder: (_, __) => const _StubPage('Home')),
+    GoRoute(path: '/earnings', builder: (_, __) => const _StubPage('Earnings')),
+    GoRoute(path: '/order-history', builder: (_, __) => const _StubPage('Order History')),
+    GoRoute(path: '/profile', builder: (_, __) => const _StubPage('Profile')),
+    GoRoute(
+      path: '/incoming-request',
+      builder: (_, __) => const _StubPage('Incoming Request'),
+    ),
+    GoRoute(
+      path: '/active-order/:id',
+      builder: (_, __) => const _StubPage('Active Order'),
+    ),
+    GoRoute(
+      path: '/evidence-upload/:id',
+      builder: (_, __) => const _StubPage('Evidence Upload'),
+    ),
+    GoRoute(
+      path: '/chat/order/:id',
+      builder: (_, __) => const _StubPage('Order Chat'),
+    ),
+    GoRoute(
+      path: '/chat/admin',
+      builder: (_, __) => const _StubPage('Admin Chat'),
+    ),
+    GoRoute(
+      path: '/rate-client/:orderId',
+      builder: (_, __) => const _StubPage('Rate Client'),
+    ),
+    GoRoute(
+      path: '/auto-offlined',
+      builder: (_, __) => const _StubPage('Auto Offlined'),
+    ),
+  ],
+));
