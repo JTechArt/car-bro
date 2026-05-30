@@ -1,0 +1,209 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+
+    // ─── BACKEND (Spring Boot) ──────────────────────────────────────────────
+    {
+      "type": "java",
+      "name": "Backend: Run",
+      "request": "launch",
+      "mainClass": "com.carbro.CarBroApplication",
+      "projectName": "car-bro",
+      "cwd": "${workspaceFolder}/backend",
+      "env": {
+        "JWT_SECRET": "local-dev-secret-minimum-32-chars-long-here",
+        "SPRING_PROFILES_ACTIVE": "dev",
+        "MONGODB_URI": "mongodb://carbro:carbro_secret@localhost:27017/carbro?authSource=admin"
+      },
+      "vmArgs": "-Xmx512m"
+    },
+    {
+      "type": "java",
+      "name": "Backend: Debug",
+      "request": "launch",
+      "mainClass": "com.carbro.CarBroApplication",
+      "projectName": "car-bro",
+      "cwd": "${workspaceFolder}/backend",
+      "env": {
+        "JWT_SECRET": "local-dev-secret-minimum-32-chars-long-here",
+        "SPRING_PROFILES_ACTIVE": "dev",
+        "MONGODB_URI": "mongodb://carbro:carbro_secret@localhost:27017/carbro?authSource=admin"
+      },
+      "vmArgs": "-Xmx512m -Xdebug"
+    },
+
+    // ─── ADMIN PANEL (React + Vite) ─────────────────────────────────────────
+    {
+      "type": "node",
+      "name": "Admin: Dev Server",
+      "request": "launch",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--", "--port", "3000"],
+      "cwd": "${workspaceFolder}/admin",
+      "console": "integratedTerminal",
+      "env": {
+        "VITE_API_URL": "http://localhost:8080/api",
+        "VITE_WS_URL": "http://localhost:8080/ws"
+      }
+    },
+    {
+      "type": "chrome",
+      "name": "Admin: Debug in Chrome",
+      "request": "launch",
+      "url": "http://localhost:3000",
+      "webRoot": "${workspaceFolder}/admin/src",
+      "sourceMapPathOverrides": {
+        "/@fs/*": "${workspaceFolder}/admin/*"
+      },
+      "preLaunchTask": "admin: start dev server"
+    },
+    {
+      "type": "msedge",
+      "name": "Admin: Debug in Edge",
+      "request": "launch",
+      "url": "http://localhost:3000",
+      "webRoot": "${workspaceFolder}/admin/src",
+      "sourceMapPathOverrides": {
+        "/@fs/*": "${workspaceFolder}/admin/*"
+      },
+      "preLaunchTask": "admin: start dev server"
+    },
+
+    // ─── CLIENT APP (Flutter) ───────────────────────────────────────────────
+    {
+      "type": "dart",
+      "name": "Client App: iOS Simulator",
+      "request": "launch",
+      "program": "${workspaceFolder}/client-app/lib/main.dart",
+      "cwd": "${workspaceFolder}/client-app",
+      "deviceId": "ios",
+      "flutterMode": "debug",
+      "args": [
+        "--dart-define=API_BASE_URL=http://localhost:8080"
+      ]
+    },
+    {
+      "type": "dart",
+      "name": "Client App: Android Emulator",
+      "request": "launch",
+      "program": "${workspaceFolder}/client-app/lib/main.dart",
+      "cwd": "${workspaceFolder}/client-app",
+      "deviceId": "android",
+      "flutterMode": "debug",
+      "args": [
+        "--dart-define=API_BASE_URL=http://10.0.2.2:8080"
+      ]
+    },
+    {
+      "type": "dart",
+      "name": "Client App: Profile Mode",
+      "request": "launch",
+      "program": "${workspaceFolder}/client-app/lib/main.dart",
+      "cwd": "${workspaceFolder}/client-app",
+      "flutterMode": "profile",
+      "args": [
+        "--dart-define=API_BASE_URL=http://localhost:8080"
+      ]
+    },
+
+    // ─── WORKER APP (Flutter) ───────────────────────────────────────────────
+    {
+      "type": "dart",
+      "name": "Worker App: iOS Simulator",
+      "request": "launch",
+      "program": "${workspaceFolder}/worker-app/lib/main.dart",
+      "cwd": "${workspaceFolder}/worker-app",
+      "deviceId": "ios",
+      "flutterMode": "debug",
+      "args": [
+        "--dart-define=API_BASE_URL=http://localhost:8080"
+      ]
+    },
+    {
+      "type": "dart",
+      "name": "Worker App: Android Emulator",
+      "request": "launch",
+      "program": "${workspaceFolder}/worker-app/lib/main.dart",
+      "cwd": "${workspaceFolder}/worker-app",
+      "deviceId": "android",
+      "flutterMode": "debug",
+      "args": [
+        "--dart-define=API_BASE_URL=http://10.0.2.2:8080"
+      ]
+    },
+    {
+      "type": "dart",
+      "name": "Worker App: Profile Mode",
+      "request": "launch",
+      "program": "${workspaceFolder}/worker-app/lib/main.dart",
+      "cwd": "${workspaceFolder}/worker-app",
+      "flutterMode": "profile",
+      "args": [
+        "--dart-define=API_BASE_URL=http://localhost:8080"
+      ]
+    }
+  ],
+
+  // ─── COMPOUND CONFIGURATIONS ─────────────────────────────────────────────
+  "compounds": [
+    {
+      "name": "🚀 Full Stack: Backend + Admin",
+      "configurations": [
+        "Backend: Run",
+        "Admin: Dev Server"
+      ],
+      "stopAll": true
+    },
+    {
+      "name": "🚀 Full Stack: Backend + Client App (iOS)",
+      "configurations": [
+        "Backend: Run",
+        "Client App: iOS Simulator"
+      ],
+      "stopAll": true
+    },
+    {
+      "name": "🚀 Full Stack: Backend + Worker App (iOS)",
+      "configurations": [
+        "Backend: Run",
+        "Worker App: iOS Simulator"
+      ],
+      "stopAll": true
+    },
+    {
+      "name": "🚀 Full Stack: Backend + Both Apps (iOS)",
+      "configurations": [
+        "Backend: Run",
+        "Client App: iOS Simulator",
+        "Worker App: iOS Simulator"
+      ],
+      "stopAll": true
+    },
+    {
+      "name": "🚀 All: Backend + Admin + Both Apps (iOS)",
+      "configurations": [
+        "Backend: Run",
+        "Admin: Dev Server",
+        "Client App: iOS Simulator",
+        "Worker App: iOS Simulator"
+      ],
+      "stopAll": true
+    },
+    {
+      "name": "📱 Both Flutter Apps (iOS)",
+      "configurations": [
+        "Client App: iOS Simulator",
+        "Worker App: iOS Simulator"
+      ],
+      "stopAll": true
+    },
+    {
+      "name": "📱 Both Flutter Apps (Android)",
+      "configurations": [
+        "Client App: Android Emulator",
+        "Worker App: Android Emulator"
+      ],
+      "stopAll": true
+    }
+  ]
+}

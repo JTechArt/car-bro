@@ -1,3 +1,49 @@
 {
-    "java.configuration.updateBuildConfiguration": "interactive"
+  // ─── Java / Spring Boot ────────────────────────────────────────────────
+  "java.configuration.updateBuildConfiguration": "interactive",
+  "java.home": "/Users/arthurho/.sdkman/candidates/java/current",
+  "java.jdt.ls.java.home": "/Users/arthurho/.sdkman/candidates/java/current",
+  "spring-boot.ls.java.home": "/Users/arthurho/.sdkman/candidates/java/current",
+  "java.import.gradle.wrapper.enabled": true,
+  "java.compile.nullAnalysis.mode": "automatic",
+
+  // ─── Flutter / Dart ────────────────────────────────────────────────────
+  "dart.flutterSdkPath": "/opt/homebrew",
+  "dart.debugExternalPackageLibraries": false,
+  "dart.debugSdkLibraries": false,
+  "dart.previewFlutterUiGuides": true,
+
+  // ─── TypeScript / React (Admin) ────────────────────────────────────────
+  "typescript.preferences.importModuleSpecifier": "relative",
+  "editor.formatOnSave": true,
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "explicit"
+  },
+  "[typescript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[typescriptreact]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+
+  // ─── File Exclusions ───────────────────────────────────────────────────
+  "files.exclude": {
+    "**/node_modules": true,
+    "**/.dart_tool": true,
+    "**/.flutter-plugins": true,
+    "**/.flutter-plugins-dependencies": true,
+    "backend/.gradle": true
+  },
+  "search.exclude": {
+    "**/node_modules": true,
+    "**/build": true,
+    "**/.dart_tool": true,
+    "backend/.gradle": true
+  },
+
+  // ─── Terminal: inject Java + Flutter into PATH ──────────────────────────
+  "terminal.integrated.env.osx": {
+    "JAVA_HOME": "/Users/arthurho/.sdkman/candidates/java/current",
+    "PATH": "/Users/arthurho/.sdkman/candidates/java/current/bin:/opt/homebrew/bin:${env:PATH}"
+  }
 }

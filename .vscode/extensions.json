@@ -1,0 +1,31 @@
+{
+  "recommendations": [
+    // Java / Spring Boot
+    "vscjava.vscode-java-pack",
+    "vmware.vscode-spring-boot",
+    "vscjava.vscode-spring-boot-dashboard",
+    "redhat.java",
+
+    // Flutter / Dart
+    "dart-code.flutter",
+    "dart-code.dart-code",
+
+    // React / TypeScript (Admin Panel)
+    "dbaeumer.vscode-eslint",
+    "esbenp.prettier-vscode",
+    "bradlc.vscode-tailwindcss",
+    "vitest.explorer",
+
+    // Browser debugging
+    "ms-edgedevtools.vscode-edge-devtools",
+
+    // Docker / MongoDB
+    "ms-azuretools.vscode-docker",
+    "mongodb.mongodb-vscode",
+
+    // General productivity
+    "eamodio.gitlens",
+    "usernamehw.errorlens",
+    "streetsidesoftware.code-spell-checker"
+  ]
+}
