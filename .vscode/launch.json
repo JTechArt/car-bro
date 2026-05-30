@@ -3,42 +3,74 @@
   "configurations": [
 
     // ─── BACKEND (Spring Boot) ──────────────────────────────────────────────
+    // Runs via Gradle bootRun task — most reliable, builds automatically
     {
       "type": "java",
       "name": "Backend: Run",
       "request": "launch",
       "mainClass": "com.carbro.CarBroApplication",
       "projectName": "car-bro",
+      "preLaunchTask": "backend: compile",
       "cwd": "${workspaceFolder}/backend",
+      "classPaths": [
+        "${workspaceFolder}/backend/build/classes/java/main",
+        "${workspaceFolder}/backend/build/resources/main"
+      ],
       "env": {
         "JWT_SECRET": "local-dev-secret-minimum-32-chars-long-here",
         "SPRING_PROFILES_ACTIVE": "dev",
-        "MONGODB_URI": "mongodb://localhost:27017/carbro"
+        "MONGODB_URI": "mongodb://localhost:27017/carbro",
+        "JAVA_HOME": "/Users/arthurho/.sdkman/candidates/java/current"
       },
       "vmArgs": "-Xmx512m"
     },
+    // Attaches debugger — breakpoints work
     {
       "type": "java",
       "name": "Backend: Debug",
       "request": "launch",
       "mainClass": "com.carbro.CarBroApplication",
       "projectName": "car-bro",
+      "preLaunchTask": "backend: compile",
       "cwd": "${workspaceFolder}/backend",
+      "classPaths": [
+        "${workspaceFolder}/backend/build/classes/java/main",
+        "${workspaceFolder}/backend/build/resources/main"
+      ],
       "env": {
         "JWT_SECRET": "local-dev-secret-minimum-32-chars-long-here",
         "SPRING_PROFILES_ACTIVE": "dev",
-        "MONGODB_URI": "mongodb://localhost:27017/carbro"
+        "MONGODB_URI": "mongodb://localhost:27017/carbro",
+        "JAVA_HOME": "/Users/arthurho/.sdkman/candidates/java/current"
       },
-      "vmArgs": "-Xmx512m -Xdebug"
+      "vmArgs": "-Xmx512m",
+      "args": []
+    },
+    // Fallback: runs directly via Gradle in terminal (use if Java launch fails)
+    {
+      "type": "node",
+      "name": "Backend: Run via Gradle (terminal)",
+      "request": "launch",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "source ~/.sdkman/bin/sdkman-init.sh && sdk use java 21-tem && export JWT_SECRET=local-dev-secret-minimum-32-chars-long-here && export MONGODB_URI=mongodb://localhost:27017/carbro && cd ${workspaceFolder}/backend && ./gradlew bootRun"
+      ],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}/backend"
     },
 
     // ─── ADMIN PANEL (React + Vite) ─────────────────────────────────────────
+    // Starts Vite dev server in terminal (nvm + Node 20 sourced correctly)
     {
       "type": "node",
       "name": "Admin: Dev Server",
       "request": "launch",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev", "--", "--port", "3000"],
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "source ~/.nvm/nvm.sh && nvm use 20 && npm run dev -- --port 3000"
+      ],
       "cwd": "${workspaceFolder}/admin",
       "console": "integratedTerminal",
       "env": {

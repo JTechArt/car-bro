@@ -25,6 +25,22 @@
     },
 
     // ─── BACKEND ────────────────────────────────────────────────────────────
+    // Compile only (fast — used by launch configs as preLaunchTask)
+    {
+      "label": "backend: compile",
+      "type": "shell",
+      "command": "./gradlew classes",
+      "options": {
+        "cwd": "${workspaceFolder}/backend",
+        "env": {
+          "JWT_SECRET": "local-dev-secret-minimum-32-chars-long-here",
+          "JAVA_HOME": "/Users/arthurho/.sdkman/candidates/java/current"
+        }
+      },
+      "group": { "kind": "build", "isDefault": true },
+      "presentation": { "reveal": "always", "panel": "dedicated", "group": "backend" },
+      "problemMatcher": "$javac"
+    },
     {
       "label": "backend: build",
       "type": "shell",
