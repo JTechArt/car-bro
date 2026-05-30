@@ -13,8 +13,7 @@
       "preLaunchTask": "backend: compile",
       "cwd": "${workspaceFolder}/backend",
       "classPaths": [
-        "${workspaceFolder}/backend/build/classes/java/main",
-        "${workspaceFolder}/backend/build/resources/main"
+        "${workspaceFolder}/backend/target/classes"
       ],
       "env": {
         "JWT_SECRET": "local-dev-secret-minimum-32-chars-long-here",
@@ -34,8 +33,7 @@
       "preLaunchTask": "backend: compile",
       "cwd": "${workspaceFolder}/backend",
       "classPaths": [
-        "${workspaceFolder}/backend/build/classes/java/main",
-        "${workspaceFolder}/backend/build/resources/main"
+        "${workspaceFolder}/backend/target/classes"
       ],
       "env": {
         "JWT_SECRET": "local-dev-secret-minimum-32-chars-long-here",
@@ -46,15 +44,15 @@
       "vmArgs": "-Xmx512m",
       "args": []
     },
-    // Fallback: runs directly via Gradle in terminal (use if Java launch fails)
+    // Runs directly via Maven in terminal — simplest option, always works
     {
       "type": "node",
-      "name": "Backend: Run via Gradle (terminal)",
+      "name": "Backend: Run via Maven (terminal)",
       "request": "launch",
       "runtimeExecutable": "bash",
       "runtimeArgs": [
         "-c",
-        "source ~/.sdkman/bin/sdkman-init.sh && sdk use java 21-tem && export JWT_SECRET=local-dev-secret-minimum-32-chars-long-here && export MONGODB_URI=mongodb://localhost:27017/carbro && cd ${workspaceFolder}/backend && ./gradlew bootRun"
+        "export JWT_SECRET=local-dev-secret-minimum-32-chars-long-here && export MONGODB_URI=mongodb://localhost:27017/carbro && cd ${workspaceFolder}/backend && ./mvnw spring-boot:run"
       ],
       "console": "integratedTerminal",
       "cwd": "${workspaceFolder}/backend"

@@ -1,8 +1,9 @@
-# ─── Gradle build artifacts ──────────────────────────────────────────────────
-.gradle/
-build/
-out/
-.kotlin/
+# ─── Maven build artifacts ───────────────────────────────────────────────────
+target/
+
+# ─── Maven wrapper (keep mvnw scripts, ignore wrapper jar) ───────────────────
+!.mvn/
+.mvn/wrapper/maven-wrapper.jar
 
 # ─── Java ────────────────────────────────────────────────────────────────────
 *.class

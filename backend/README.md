@@ -78,10 +78,11 @@ export JWT_SECRET="local-dev-secret-minimum-32-chars-long-here"
 
 ```bash
 cd backend
-./gradlew bootRun
+export JWT_SECRET="local-dev-secret-minimum-32-chars-long-here"
+./mvnw spring-boot:run
 ```
 
-The first run downloads dependencies (~2 min). Subsequent runs are fast.
+First run downloads dependencies (~2 min). Subsequent runs are fast.
 
 **Expected output:**
 ```
@@ -89,6 +90,8 @@ Started CarBroApplication in X.XXX seconds
 ```
 
 The API is now available at **http://localhost:8080**
+
+> **From VS Code / Cursor:** Use the **`Backend: Run via Maven (terminal)`** launch config — no terminal needed.
 
 ---
 
@@ -110,8 +113,7 @@ Or send an OTP (logs code to console in dev):
 curl -X POST http://localhost:8080/api/auth/otp/send \
   -H "Content-Type: application/json" \
   -d '{"phone": "+37491000001"}'
-# {"success":true,"data":null}
-# Check terminal — OTP printed: [SMS] To: +37491000001 | Sending verification code
+# Check terminal — OTP printed: [SMS] To: +37491000001
 ```
 
 ---
@@ -120,10 +122,21 @@ curl -X POST http://localhost:8080/api/auth/otp/send \
 
 ```bash
 cd backend
-./gradlew test
+./mvnw test
 ```
 
-Tests use an **embedded MongoDB** (Flapdoodle) — no Docker required for tests.
+Tests use **embedded MongoDB** (Flapdoodle) — no real MongoDB needed for tests.
+
+## Common Maven Commands
+
+| Command | What it does |
+|---------|-------------|
+| `./mvnw spring-boot:run` | Start the app |
+| `./mvnw compile` | Compile only (fast) |
+| `./mvnw test` | Run all 80 tests |
+| `./mvnw package -DskipTests` | Build JAR without tests |
+| `./mvnw clean` | Delete `target/` folder |
+| `./mvnw clean package` | Clean + build JAR |
 
 Run a specific test class:
 ```bash
