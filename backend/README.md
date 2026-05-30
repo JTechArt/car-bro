@@ -16,33 +16,33 @@ Spring Boot 3 REST API — serves the admin panel, client app, and worker app.
   sdk use java 21-tem
   java -version   # must show 21
   ```
-- **Docker** — for running MongoDB locally ([docker.com](https://www.docker.com/get-started))
+- **MongoDB** — either local installation **or** Docker
 
 ---
 
 ## 1 — Start MongoDB
 
-MongoDB is required before the backend will start.
+### Option A: Local MongoDB (no auth — default for local dev)
+
+If MongoDB is installed locally without authentication, no extra setup is needed.
+The backend connects to `mongodb://localhost:27017/carbro` by default.
+
+Verify MongoDB is running:
+```bash
+mongosh --eval "db.runCommand({ connectionStatus: 1 })"
+# Should show: ok: 1
+```
+
+### Option B: Docker MongoDB (with auth)
 
 ```bash
 cd backend
 docker compose up -d
 ```
 
-Verify MongoDB is running:
+Then override the connection string:
 ```bash
-docker ps | grep carbro-mongo
-# Should show: carbro-mongo   Up
-```
-
-To stop MongoDB later:
-```bash
-docker compose down
-```
-
-To stop and delete all data:
-```bash
-docker compose down -v
+export MONGODB_URI="mongodb://carbro:carbro_secret@localhost:27017/carbro?authSource=admin"
 ```
 
 ---

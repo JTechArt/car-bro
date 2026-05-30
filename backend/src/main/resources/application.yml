@@ -3,11 +3,11 @@ spring:
     name: car-bro
   data:
     mongodb:
-      uri: ${MONGODB_URI:mongodb://carbro:carbro_secret@localhost:27017/carbro?authSource=admin}
+      uri: ${MONGODB_URI:mongodb://localhost:27017/carbro}
       database: carbro
 
 server:
-  port: 8080
+  port: ${SERVER_PORT:8080}
 
 jwt:
   secret: ${JWT_SECRET}

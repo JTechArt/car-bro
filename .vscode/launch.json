@@ -13,7 +13,7 @@
       "env": {
         "JWT_SECRET": "local-dev-secret-minimum-32-chars-long-here",
         "SPRING_PROFILES_ACTIVE": "dev",
-        "MONGODB_URI": "mongodb://carbro:carbro_secret@localhost:27017/carbro?authSource=admin"
+        "MONGODB_URI": "mongodb://localhost:27017/carbro"
       },
       "vmArgs": "-Xmx512m"
     },
@@ -27,7 +27,7 @@
       "env": {
         "JWT_SECRET": "local-dev-secret-minimum-32-chars-long-here",
         "SPRING_PROFILES_ACTIVE": "dev",
-        "MONGODB_URI": "mongodb://carbro:carbro_secret@localhost:27017/carbro?authSource=admin"
+        "MONGODB_URI": "mongodb://localhost:27017/carbro"
       },
       "vmArgs": "-Xmx512m -Xdebug"
     },
