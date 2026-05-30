@@ -1,0 +1,176 @@
+# Car-bro Backend
+
+Spring Boot 3 REST API — serves the admin panel, client app, and worker app.
+
+**Stack:** Java 21 · Spring Boot 3.3 · MongoDB Atlas · Spring Security (JWT) · Spring WebSocket (STOMP) · Gradle
+
+---
+
+## Prerequisites
+
+- **Java 21** — install via [SDKMAN](https://sdkman.io):
+  ```bash
+  curl -s "https://get.sdkman.io" | bash
+  source "$HOME/.sdkman/bin/sdkman-init.sh"
+  sdk install java 21-tem
+  sdk use java 21-tem
+  java -version   # must show 21
+  ```
+- **Docker** — for running MongoDB locally ([docker.com](https://www.docker.com/get-started))
+
+---
+
+## 1 — Start MongoDB
+
+MongoDB is required before the backend will start.
+
+```bash
+cd backend
+docker compose up -d
+```
+
+Verify MongoDB is running:
+```bash
+docker ps | grep carbro-mongo
+# Should show: carbro-mongo   Up
+```
+
+To stop MongoDB later:
+```bash
+docker compose down
+```
+
+To stop and delete all data:
+```bash
+docker compose down -v
+```
+
+---
+
+## 2 — Configure Environment Variables
+
+Create a `.env` file in `backend/` (or export in your shell):
+
+```bash
+# backend/.env  (never commit this file)
+JWT_SECRET=your-very-long-secret-key-at-least-32-characters-here
+
+# Optional — only needed for production features
+# MONGODB_URI=mongodb+srv://user:pass@cluster.mongodb.net/carbro
+# AWS_S3_BUCKET=carbro-evidence
+# AWS_REGION=us-east-1
+# AWS_ACCESS_KEY_ID=AKIA...
+# AWS_SECRET_ACCESS_KEY=...
+# FIREBASE_CREDENTIALS_PATH=/path/to/firebase-service-account.json
+```
+
+> **Note:** `JWT_SECRET` is the only required variable for local development.
+> S3 and Firebase use stub adapters locally (they log to console instead of calling real services).
+
+Export the variable before running:
+```bash
+export JWT_SECRET="local-dev-secret-minimum-32-chars-long-here"
+```
+
+---
+
+## 3 — Run the Backend
+
+```bash
+cd backend
+./gradlew bootRun
+```
+
+The first run downloads dependencies (~2 min). Subsequent runs are fast.
+
+**Expected output:**
+```
+Started CarBroApplication in X.XXX seconds
+```
+
+The API is now available at **http://localhost:8080**
+
+---
+
+## 4 — Verify It Works
+
+Open Swagger UI in your browser:
+```
+http://localhost:8080/swagger-ui/index.html
+```
+
+Or test the health endpoint:
+```bash
+curl http://localhost:8080/actuator/health
+# {"status":"UP"}
+```
+
+Or send an OTP (logs code to console in dev):
+```bash
+curl -X POST http://localhost:8080/api/auth/otp/send \
+  -H "Content-Type: application/json" \
+  -d '{"phone": "+37491000001"}'
+# {"success":true,"data":null}
+# Check terminal — OTP printed: [SMS] To: +37491000001 | Sending verification code
+```
+
+---
+
+## 5 — Run Tests
+
+```bash
+cd backend
+./gradlew test
+```
+
+Tests use an **embedded MongoDB** (Flapdoodle) — no Docker required for tests.
+
+Run a specific test class:
+```bash
+./gradlew test --tests "com.carbro.auth.AuthServiceTest"
+```
+
+---
+
+## Common Issues
+
+| Problem | Fix |
+|---------|-----|
+| `JWT_SECRET not set` | Export `JWT_SECRET` env var (see step 2) |
+| `Connection refused :27017` | Run `docker compose up -d` first |
+| `Port 8080 already in use` | `lsof -i :8080` then kill the process |
+| Gradle wrapper not executable | `chmod +x gradlew` |
+| Java version wrong | `sdk use java 21-tem` or set `JAVA_HOME` |
+
+---
+
+## Project Structure
+
+```
+backend/
+├── src/main/java/com/carbro/
+│   ├── auth/           OTP login, JWT tokens
+│   ├── workers/        Worker profiles, online/offline
+│   ├── orders/         Order lifecycle, assignment modes
+│   ├── services/       Service catalog
+│   ├── payments/       Payment methods (stub)
+│   ├── reviews/        Mutual ratings
+│   ├── disputes/       Dispute filing and resolution
+│   ├── chat/           Real-time chat (WebSocket)
+│   ├── notifications/  Push notifications (FCM stub)
+│   └── admin/          Admin operations, analytics, config
+├── src/test/           Unit + integration tests
+├── docker-compose.yml  Local MongoDB
+└── build.gradle.kts    Dependencies
+```
+
+## API Reference
+
+Full interactive docs at: **http://localhost:8080/swagger-ui/index.html**
+
+Key endpoints:
+- `POST /api/auth/otp/send` — send OTP to phone
+- `POST /api/auth/otp/verify` — verify OTP, get JWT tokens
+- `GET  /api/services` — list active wash services
+- `POST /api/orders` — create a wash order
+- `GET  /api/workers/nearby?lat=&lng=` — nearby online workers
