@@ -9,6 +9,8 @@ import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/availability/presentation/screens/auto_offlined_screen.dart';
 import '../../features/requests/data/models/incoming_request_model.dart';
 import '../../features/requests/presentation/screens/incoming_request_screen.dart';
+import '../../features/active_order/presentation/screens/active_order_screen.dart';
+import '../../features/active_order/presentation/screens/evidence_upload_screen.dart';
 
 // Stub pages for routes not yet implemented
 class _StubPage extends StatelessWidget {
@@ -45,11 +47,11 @@ final routerProvider = Provider<GoRouter>((ref) => GoRouter(
     ),
     GoRoute(
       path: '/active-order/:id',
-      builder: (_, __) => const _StubPage('Active Order'),
+      builder: (_, state) => ActiveOrderScreen(orderId: state.pathParameters['id']!),
     ),
     GoRoute(
       path: '/evidence-upload/:id',
-      builder: (_, __) => const _StubPage('Evidence Upload'),
+      builder: (_, state) => EvidenceUploadScreen(orderId: state.pathParameters['id']!),
     ),
     GoRoute(
       path: '/chat/order/:id',
