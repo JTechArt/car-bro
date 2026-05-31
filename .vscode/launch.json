@@ -1,9 +1,6 @@
 {
   "version": "0.2.0",
   "configurations": [
-
-    // ─── BACKEND (Spring Boot) ──────────────────────────────────────────────
-    // Runs via Gradle bootRun task — most reliable, builds automatically
     {
       "type": "java",
       "name": "Backend: Run",
@@ -23,7 +20,6 @@
       },
       "vmArgs": "-Xmx512m"
     },
-    // Attaches debugger — breakpoints work
     {
       "type": "java",
       "name": "Backend: Debug",
@@ -44,7 +40,6 @@
       "vmArgs": "-Xmx512m",
       "args": []
     },
-    // Runs directly via Maven in terminal — simplest option, always works
     {
       "type": "node",
       "name": "Backend: Run via Maven (terminal)",
@@ -57,9 +52,6 @@
       "console": "integratedTerminal",
       "cwd": "${workspaceFolder}/backend"
     },
-
-    // ─── ADMIN PANEL (React + Vite) ─────────────────────────────────────────
-    // Starts Vite dev server in terminal (nvm + Node 20 sourced correctly)
     {
       "type": "node",
       "name": "Admin: Dev Server",
@@ -98,8 +90,6 @@
       },
       "preLaunchTask": "admin: start dev server"
     },
-
-    // ─── CLIENT APP (Flutter) ───────────────────────────────────────────────
     {
       "type": "dart",
       "name": "Client App: iOS Simulator",
@@ -135,8 +125,6 @@
         "--dart-define=API_BASE_URL=http://localhost:8080"
       ]
     },
-
-    // ─── WORKER APP (Flutter) ───────────────────────────────────────────────
     {
       "type": "dart",
       "name": "Worker App: iOS Simulator",
@@ -171,9 +159,18 @@
       "args": [
         "--dart-define=API_BASE_URL=http://localhost:8080"
       ]
+    },
+    {
+      "type": "java",
+      "name": "Spring Boot-CarBroApplication<car-bro-backend>",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "mainClass": "com.carbro.CarBroApplication",
+      "projectName": "car-bro-backend",
+      "args": "",
+      "envFile": "${workspaceFolder}/.env"
     }
   ],
-
   // ─── COMPOUND CONFIGURATIONS ─────────────────────────────────────────────
   "compounds": [
     {

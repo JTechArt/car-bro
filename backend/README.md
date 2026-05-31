@@ -2,7 +2,7 @@
 
 Spring Boot 3 REST API — serves the admin panel, client app, and worker app.
 
-**Stack:** Java 21 · Spring Boot 3.3 · MongoDB Atlas · Spring Security (JWT) · Spring WebSocket (STOMP) · Gradle
+**Stack:** Java 21 · Spring Boot 3.3 · Maven · MongoDB · Spring Security (JWT) · Spring WebSocket (STOMP)
 
 ---
 
@@ -140,7 +140,7 @@ Tests use **embedded MongoDB** (Flapdoodle) — no real MongoDB needed for tests
 
 Run a specific test class:
 ```bash
-./gradlew test --tests "com.carbro.auth.AuthServiceTest"
+./mvnw test -Dtest="com.carbro.auth.AuthServiceTest"
 ```
 
 ---
@@ -150,10 +150,11 @@ Run a specific test class:
 | Problem | Fix |
 |---------|-----|
 | `JWT_SECRET not set` | Export `JWT_SECRET` env var (see step 2) |
-| `Connection refused :27017` | Run `docker compose up -d` first |
+| `Connection refused :27017` | Start MongoDB (local or Docker) |
 | `Port 8080 already in use` | `lsof -i :8080` then kill the process |
-| Gradle wrapper not executable | `chmod +x gradlew` |
+| `mvnw not executable` | `chmod +x mvnw` |
 | Java version wrong | `sdk use java 21-tem` or set `JAVA_HOME` |
+| Adobe registry SSL error | `.mvn/settings.xml` handles this automatically |
 
 ---
 
@@ -173,8 +174,9 @@ backend/
 │   ├── notifications/  Push notifications (FCM stub)
 │   └── admin/          Admin operations, analytics, config
 ├── src/test/           Unit + integration tests
-├── docker-compose.yml  Local MongoDB
-└── build.gradle.kts    Dependencies
+├── pom.xml             Maven dependencies
+├── .mvn/               Maven wrapper + settings
+└── docker-compose.yml  Optional: Docker MongoDB
 ```
 
 ## API Reference
