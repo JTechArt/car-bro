@@ -13,19 +13,23 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
-import org.springframework.context.annotation.Profile;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.lang.Nullable;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/auth/admin")
 @RequiredArgsConstructor
-@Profile("local")   // only active when SPRING_PROFILES_ACTIVE=local (default for local dev)
 public class AdminAuthController {
 
-    private final LocalUsersConfig localUsersConfig;
     private final UserRepository userRepository;
     private final TokenPort tokenPort;
+
+    // Optional: only present when spring.profiles.active=local (DataSeeder profile)
+    @Nullable
+    @Autowired(required = false)
+    private LocalUsersConfig localUsersConfig;
 
     public record AdminLoginRequest(
         @NotBlank @Email String email,
@@ -44,6 +48,11 @@ public class AdminAuthController {
     @PostMapping("/login")
     public ResponseEntity<ApiResponse<AdminLoginResponse>> login(
             @Valid @RequestBody AdminLoginRequest req) {
+
+        if (localUsersConfig == null) {
+            throw new ForbiddenException(
+                "Admin login requires local test users. Add SPRING_PROFILES_ACTIVE=local to your environment.");
+        }
 
         LocalUserEntry entry = localUsersConfig.all().stream()
                 .filter(e -> req.email().equals(e.getEmail()) && "ADMIN".equals(e.getRole()))
