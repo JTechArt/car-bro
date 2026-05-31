@@ -1,0 +1,7 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Spring Boot application.yml",
+  "description": "Permissive schema — Spring Boot properties are validated by the Spring Boot Language Server, not JSON Schema.",
+  "type": "object",
+  "additionalProperties": true
+}

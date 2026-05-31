@@ -10,15 +10,16 @@
   // Tells the YAML extension which schema to use for each file.
   // Without this, Cursor/VS Code may apply a wrong schema (e.g. Enonic XP)
   // to Spring Boot application.yml files.
+  // Local permissive schema — overrides the wrong Enonic XP schema
+  // that VS Code auto-detects for application.yml files.
+  // Spring Boot intellisense/validation is handled by the Spring Boot LS extension.
   "yaml.schemas": {
-    "https://json.schemastore.org/spring-boot-application.json": [
+    "./backend/src/main/resources/.spring-boot-schema.json": [
       "backend/src/main/resources/application.yml",
       "backend/src/main/resources/application-*.yml",
       "backend/src/test/resources/application*.yml"
     ]
   },
-  // Disable the Enonic XP schema globally (it should not apply to Spring Boot)
-  "yaml.customTags": [],
 
   // ─── Flutter / Dart ────────────────────────────────────────────────────
   "dart.flutterSdkPath": "/opt/homebrew",
