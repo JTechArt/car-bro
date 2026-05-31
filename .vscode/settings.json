@@ -4,8 +4,21 @@
   "java.home": "/Users/arthurho/.sdkman/candidates/java/current",
   "java.jdt.ls.java.home": "/Users/arthurho/.sdkman/candidates/java/current",
   "spring-boot.ls.java.home": "/Users/arthurho/.sdkman/candidates/java/current",
-  "java.import.gradle.wrapper.enabled": true,
   "java.compile.nullAnalysis.mode": "automatic",
+
+  // ─── YAML Schema Associations ──────────────────────────────────────────
+  // Tells the YAML extension which schema to use for each file.
+  // Without this, Cursor/VS Code may apply a wrong schema (e.g. Enonic XP)
+  // to Spring Boot application.yml files.
+  "yaml.schemas": {
+    "https://json.schemastore.org/spring-boot-application.json": [
+      "backend/src/main/resources/application.yml",
+      "backend/src/main/resources/application-*.yml",
+      "backend/src/test/resources/application*.yml"
+    ]
+  },
+  // Disable the Enonic XP schema globally (it should not apply to Spring Boot)
+  "yaml.customTags": [],
 
   // ─── Flutter / Dart ────────────────────────────────────────────────────
   "dart.flutterSdkPath": "/opt/homebrew",
@@ -32,13 +45,12 @@
     "**/.dart_tool": true,
     "**/.flutter-plugins": true,
     "**/.flutter-plugins-dependencies": true,
-    "backend/.gradle": true
+    "backend/target": true
   },
   "search.exclude": {
     "**/node_modules": true,
-    "**/build": true,
-    "**/.dart_tool": true,
-    "backend/.gradle": true
+    "**/target": true,
+    "**/.dart_tool": true
   },
 
   // ─── Terminal: inject Java + Flutter into PATH ──────────────────────────
