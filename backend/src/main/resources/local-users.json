@@ -1,0 +1,26 @@
+[
+  {
+    "phone": "+37491000001",
+    "email": "client@carbro.am",
+    "firstName": "Test",
+    "lastName": "Client",
+    "role": "CLIENT",
+    "otp": "111111"
+  },
+  {
+    "phone": "+37491000002",
+    "email": "worker@carbro.am",
+    "firstName": "Test",
+    "lastName": "Worker",
+    "role": "WORKER",
+    "otp": "222222"
+  },
+  {
+    "phone": "+37491000003",
+    "email": "admin@carbro.am",
+    "firstName": "Test",
+    "lastName": "Admin",
+    "role": "ADMIN",
+    "otp": "333333"
+  }
+]

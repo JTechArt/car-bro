@@ -1,13 +1,15 @@
 spring:
   application:
     name: car-bro
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:local}
   data:
     mongodb:
       uri: ${MONGODB_URI:mongodb://localhost:27017/carbro}
       database: carbro
 
 server:
-  port: ${SERVER_PORT:8080}
+  port: ${SERVER_PORT:9180}
 
 jwt:
   secret: ${JWT_SECRET}

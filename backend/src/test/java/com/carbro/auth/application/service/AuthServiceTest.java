@@ -1,5 +1,6 @@
 package com.carbro.auth.application.service;
 
+import com.carbro.auth.application.port.out.OtpCodeGenerator;
 import com.carbro.auth.application.port.out.OtpRepository;
 import com.carbro.auth.application.port.out.SmsPort;
 import com.carbro.auth.application.port.out.UserRepository;
@@ -32,12 +33,15 @@ class AuthServiceTest {
     @Mock private OtpRepository otpRepository;
     @Mock private SmsPort smsPort;
     @Mock private TokenPort jwtTokenProvider;
+    @Mock private OtpCodeGenerator otpCodeGenerator;
 
     private AuthService authService;
 
     @BeforeEach
     void setUp() {
-        authService = new AuthService(userRepository, otpRepository, smsPort, jwtTokenProvider);
+        // lenient: only sendOtp tests use this stub; others don't call sendOtp
+        lenient().when(otpCodeGenerator.generate(anyString())).thenReturn("123456");
+        authService = new AuthService(userRepository, otpRepository, smsPort, jwtTokenProvider, otpCodeGenerator);
     }
 
     @Test

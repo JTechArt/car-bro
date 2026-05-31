@@ -8,7 +8,6 @@ import org.springframework.stereotype.Component;
 public class ConsoleSmsAdapter implements SmsPort {
     @Override
     public void send(String phone, String message) {
-        // Log only destination, never the OTP code itself
-        log.info("[SMS] Sending verification code to {}", phone);
+        log.info("[SMS] To: {} | {}", phone, message);
     }
 }

@@ -3,6 +3,7 @@ package com.carbro.auth.application.service;
 import com.carbro.auth.application.port.in.RefreshTokenUseCase;
 import com.carbro.auth.application.port.in.SendOtpUseCase;
 import com.carbro.auth.application.port.in.VerifyOtpUseCase;
+import com.carbro.auth.application.port.out.OtpCodeGenerator;
 import com.carbro.auth.application.port.out.OtpRepository;
 import com.carbro.auth.application.port.out.SmsPort;
 import com.carbro.auth.application.port.out.UserRepository;
@@ -18,7 +19,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
-import java.security.SecureRandom;
 import java.time.Instant;
 
 @Slf4j
@@ -30,14 +30,14 @@ public class AuthService implements SendOtpUseCase, VerifyOtpUseCase, RefreshTok
     private final OtpRepository otpRepository;
     private final SmsPort smsPort;
     private final TokenPort jwtTokenProvider;
+    private final OtpCodeGenerator otpCodeGenerator;
 
     private static final int OTP_TTL_SECONDS = 300;
     private static final int MAX_ATTEMPTS = 3;
-    private static final SecureRandom RANDOM = new SecureRandom();
 
     @Override
     public void sendOtp(String phone, Role role) {
-        String code = String.format("%06d", RANDOM.nextInt(1_000_000));
+        String code = otpCodeGenerator.generate(phone);
         OtpToken otp = new OtpToken(phone, code, Instant.now().plusSeconds(OTP_TTL_SECONDS), 0, role);
         otpRepository.save(otp);
         smsPort.send(phone, "Your Car-bro verification code is: " + code);
@@ -70,7 +70,6 @@ public class AuthService implements SendOtpUseCase, VerifyOtpUseCase, RefreshTok
                     return userRepository.save(newUser);
                 });
 
-        // Reject suspended accounts
         if (!"ACTIVE".equals(user.getStatus())) {
             throw new ForbiddenException("This account has been suspended");
         }
@@ -86,7 +85,6 @@ public class AuthService implements SendOtpUseCase, VerifyOtpUseCase, RefreshTok
         if (!jwtTokenProvider.validateToken(refreshToken)) {
             throw new DomainException("Invalid or expired refresh token");
         }
-        // Reject access tokens presented to the refresh endpoint
         String tokenType = jwtTokenProvider.extractTokenType(refreshToken);
         if (!"REFRESH".equals(tokenType)) {
             throw new DomainException("Invalid or expired refresh token");
