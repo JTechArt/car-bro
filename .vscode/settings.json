@@ -68,7 +68,7 @@
     "SPRING_PROFILES_ACTIVE": "local",
     "SERVER_PORT": "9371",
     "ADMIN_PORT": "4673",
-    "MONGODB_URI": "mongodb://localhost:27847/carbro",
+    "MONGODB_URI": "mongodb://carbro:carbro_secret@localhost:27847/carbro?authSource=admin",
     "VITE_API_URL": "http://localhost:9371/api",
     "VITE_WS_URL": "http://localhost:9371/ws",
     "JAVA_HOME": "/Users/arthurho/.sdkman/candidates/java/current",

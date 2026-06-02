@@ -1,8 +1,9 @@
-version: '3.8'
+name: car-bro
+
 services:
   mongodb:
     image: mongo:7.0
-    container_name: carbro-mongo
+    container_name: car-bro-mongo
     ports:
       - "27847:27017"
     environment:
@@ -10,7 +11,7 @@ services:
       MONGO_INITDB_ROOT_PASSWORD: carbro_secret
       MONGO_INITDB_DATABASE: carbro
     volumes:
-      - carbro_mongo_data:/data/db
+      - car-bro-mongo-data:/data/db
 
 volumes:
-  carbro_mongo_data:
+  car-bro-mongo-data:
