@@ -1,6 +1,13 @@
 {
   // ─── Java / Spring Boot ────────────────────────────────────────────────
-  "java.configuration.updateBuildConfiguration": "interactive",
+  "java.configuration.updateBuildConfiguration": "automatic",
+  "java.import.maven.enabled": true,
+  // Keep Flutter Android Gradle trees out of JDT — backend Maven project is named "backend".
+  "java.import.exclusions": [
+    "**/node_modules/**",
+    "**/client-app/**",
+    "**/worker-app/**"
+  ],
   "java.home": "/Users/arthurho/.sdkman/candidates/java/current",
   "java.jdt.ls.java.home": "/Users/arthurho/.sdkman/candidates/java/current",
   "spring-boot.ls.java.home": "/Users/arthurho/.sdkman/candidates/java/current",
@@ -54,8 +61,16 @@
     "**/.dart_tool": true
   },
 
-  // ─── Terminal: inject Java + Flutter into PATH ──────────────────────────
+  // ─── Terminal: inject local dev env + Java/Flutter into PATH ───────────
+  // Mirrors .vscode/local.env so `./mvnw spring-boot:run` works without export.
   "terminal.integrated.env.osx": {
+    "JWT_SECRET": "local-dev-secret-minimum-32-chars-long-here",
+    "SPRING_PROFILES_ACTIVE": "local",
+    "SERVER_PORT": "9371",
+    "ADMIN_PORT": "4673",
+    "MONGODB_URI": "mongodb://localhost:27847/carbro",
+    "VITE_API_URL": "http://localhost:9371/api",
+    "VITE_WS_URL": "http://localhost:9371/ws",
     "JAVA_HOME": "/Users/arthurho/.sdkman/candidates/java/current",
     "PATH": "/Users/arthurho/.sdkman/candidates/java/current/bin:/opt/homebrew/bin:${env:PATH}"
   }

@@ -1,8 +1,6 @@
 {
   "version": "2.0.0",
   "tasks": [
-
-    // ─── MONGODB ────────────────────────────────────────────────────────────
     {
       "label": "mongodb: start",
       "type": "shell",
@@ -23,57 +21,42 @@
       "presentation": { "reveal": "silent", "panel": "shared" },
       "problemMatcher": []
     },
-
-    // ─── BACKEND (Maven) ─────────────────────────────────────────────────────
-    // Compile only — fast, used as preLaunchTask before running from VS Code
     {
       "label": "backend: compile",
       "type": "shell",
       "command": "./mvnw compile -q",
       "options": {
         "cwd": "${workspaceFolder}/backend",
-        "env": {
-          "JWT_SECRET": "local-dev-secret-minimum-32-chars-long-here",
-          "JAVA_HOME": "/Users/arthurho/.sdkman/candidates/java/current"
-        }
+        "envFile": "${workspaceFolder}/.vscode/local.env"
       },
       "group": { "kind": "build", "isDefault": true },
       "presentation": { "reveal": "always", "panel": "dedicated", "group": "backend" },
       "problemMatcher": "$javac"
     },
-    // Full build without tests
     {
       "label": "backend: build",
       "type": "shell",
       "command": "./mvnw package -DskipTests -q",
       "options": {
         "cwd": "${workspaceFolder}/backend",
-        "env": {
-          "JWT_SECRET": "local-dev-secret-minimum-32-chars-long-here",
-          "JAVA_HOME": "/Users/arthurho/.sdkman/candidates/java/current"
-        }
+        "envFile": "${workspaceFolder}/.vscode/local.env"
       },
       "group": { "kind": "build", "isDefault": false },
       "presentation": { "reveal": "always", "panel": "shared", "group": "backend" },
       "problemMatcher": "$javac"
     },
-    // Run tests
     {
       "label": "backend: test",
       "type": "shell",
       "command": "./mvnw test",
       "options": {
         "cwd": "${workspaceFolder}/backend",
-        "env": {
-          "JWT_SECRET": "local-dev-secret-minimum-32-chars-long-here",
-          "JAVA_HOME": "/Users/arthurho/.sdkman/candidates/java/current"
-        }
+        "envFile": "${workspaceFolder}/.vscode/local.env"
       },
       "group": { "kind": "test", "isDefault": false },
       "presentation": { "reveal": "always", "panel": "shared", "group": "backend" },
       "problemMatcher": "$javac"
     },
-    // Clean target/
     {
       "label": "backend: clean",
       "type": "shell",
@@ -82,8 +65,6 @@
       "presentation": { "reveal": "silent", "panel": "shared" },
       "problemMatcher": []
     },
-
-    // ─── ADMIN PANEL ────────────────────────────────────────────────────────
     {
       "label": "admin: install",
       "type": "shell",
@@ -95,13 +76,10 @@
     {
       "label": "admin: start dev server",
       "type": "shell",
-      "command": "source ~/.nvm/nvm.sh && nvm use 20 && npm run dev -- --port 3000",
+      "command": "source ~/.nvm/nvm.sh && nvm use 20 && npm run dev -- --port ${ADMIN_PORT:-3000}",
       "options": {
         "cwd": "${workspaceFolder}/admin",
-        "env": {
-          "VITE_API_URL": "http://localhost:8080/api",
-          "VITE_WS_URL": "http://localhost:8080/ws"
-        }
+        "envFile": "${workspaceFolder}/.vscode/local.env"
       },
       "isBackground": true,
       "presentation": { "reveal": "always", "panel": "dedicated", "group": "admin" },
@@ -132,8 +110,6 @@
       "presentation": { "reveal": "always", "panel": "shared", "group": "admin" },
       "problemMatcher": []
     },
-
-    // ─── CLIENT APP (Flutter) ────────────────────────────────────────────────
     {
       "label": "client-app: pub get",
       "type": "shell",
@@ -171,14 +147,12 @@
     {
       "label": "client-app: build APK",
       "type": "shell",
-      "command": "flutter build apk --dart-define=API_BASE_URL=http://YOUR_SERVER:8080",
+      "command": "flutter build apk --dart-define=API_BASE_URL=http://localhost:9371",
       "options": { "cwd": "${workspaceFolder}/client-app" },
       "group": { "kind": "build", "isDefault": false },
       "presentation": { "reveal": "always", "panel": "shared", "group": "client-app" },
       "problemMatcher": []
     },
-
-    // ─── WORKER APP (Flutter) ────────────────────────────────────────────────
     {
       "label": "worker-app: pub get",
       "type": "shell",
@@ -213,8 +187,6 @@
       "presentation": { "reveal": "always", "panel": "shared", "group": "worker-app" },
       "problemMatcher": []
     },
-
-    // ─── COMPOUND / CONVENIENCE ──────────────────────────────────────────────
     {
       "label": "🚀 Start: MongoDB",
       "dependsOn": ["mongodb: start"],

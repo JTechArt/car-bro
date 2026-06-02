@@ -3,11 +3,11 @@ spring:
     name: car-bro
   data:
     mongodb:
-      uri: ${MONGODB_URI:mongodb://localhost:27017/carbro}
+      uri: ${MONGODB_URI:mongodb://localhost:27847/carbro}
       database: carbro
 
 server:
-  port: ${SERVER_PORT:9180}
+  port: ${SERVER_PORT:9371}
 
 jwt:
   secret: ${JWT_SECRET}
@@ -26,7 +26,7 @@ firebase:
 
 cors:
   # 3000 = admin panel (Vite configured), 5173 = Vite default fallback, 3001 = alternative
-  allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:5173,http://localhost:3001}
+  allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4673,http://localhost:5173,http://localhost:4674}
 
 springdoc:
   api-docs:

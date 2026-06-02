@@ -88,6 +88,11 @@ GoogleService-Info.plist
 !.vscode/extensions.json
 !.vscode/launch.json
 !.vscode/tasks.json
+!.vscode/local.env
+.cursor/
+.windsurf/
+.zed/
+.fleet/
 
 # ─── OS ──────────────────────────────────────────────────────────────────────
 .DS_Store

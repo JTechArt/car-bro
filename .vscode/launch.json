@@ -6,39 +6,21 @@
       "name": "Backend: Run",
       "request": "launch",
       "mainClass": "com.carbro.CarBroApplication",
-      "projectName": "car-bro",
-      "preLaunchTask": "backend: compile",
+      "projectName": "backend",
       "cwd": "${workspaceFolder}/backend",
-      "classPaths": [
-        "${workspaceFolder}/backend/target/classes"
-      ],
-      "env": {
-        "JWT_SECRET": "local-dev-secret-minimum-32-chars-long-here",
-        "SPRING_PROFILES_ACTIVE": "dev",
-        "MONGODB_URI": "mongodb://localhost:27017/carbro",
-        "JAVA_HOME": "/Users/arthurho/.sdkman/candidates/java/current"
-      },
-      "vmArgs": "-Xmx512m"
+      "envFile": "${workspaceFolder}/.vscode/local.env",
+      "preLaunchTask": "backend: compile",
+      "noDebug": true
     },
     {
       "type": "java",
       "name": "Backend: Debug",
       "request": "launch",
       "mainClass": "com.carbro.CarBroApplication",
-      "projectName": "car-bro",
-      "preLaunchTask": "backend: compile",
+      "projectName": "backend",
       "cwd": "${workspaceFolder}/backend",
-      "classPaths": [
-        "${workspaceFolder}/backend/target/classes"
-      ],
-      "env": {
-        "JWT_SECRET": "local-dev-secret-minimum-32-chars-long-here",
-        "SPRING_PROFILES_ACTIVE": "dev",
-        "MONGODB_URI": "mongodb://localhost:27017/carbro",
-        "JAVA_HOME": "/Users/arthurho/.sdkman/candidates/java/current"
-      },
-      "vmArgs": "-Xmx512m",
-      "args": []
+      "envFile": "${workspaceFolder}/.vscode/local.env",
+      "preLaunchTask": "backend: compile"
     },
     {
       "type": "node",
@@ -46,8 +28,8 @@
       "request": "launch",
       "runtimeExecutable": "bash",
       "runtimeArgs": [
-        "-c",
-        "export JWT_SECRET=local-dev-secret-minimum-32-chars-long-here && export MONGODB_URI=mongodb://localhost:27017/carbro && cd ${workspaceFolder}/backend && ./mvnw spring-boot:run"
+        "-lc",
+        "set -a && source \"${workspaceFolder}/.vscode/local.env\" && set +a && cd \"${workspaceFolder}/backend\" && ./mvnw spring-boot:run"
       ],
       "console": "integratedTerminal",
       "cwd": "${workspaceFolder}/backend"
@@ -58,21 +40,18 @@
       "request": "launch",
       "runtimeExecutable": "bash",
       "runtimeArgs": [
-        "-c",
-        "source ~/.nvm/nvm.sh && nvm use 20 && npm run dev -- --port 3000"
+        "-lc",
+        "set -a && source \"${workspaceFolder}/.vscode/local.env\" && set +a && source ~/.nvm/nvm.sh && nvm use 20 && npm run dev -- --port \"${ADMIN_PORT:-3000}\""
       ],
       "cwd": "${workspaceFolder}/admin",
       "console": "integratedTerminal",
-      "env": {
-        "VITE_API_URL": "http://localhost:8080/api",
-        "VITE_WS_URL": "http://localhost:8080/ws"
-      }
+      "envFile": "${workspaceFolder}/.vscode/local.env"
     },
     {
       "type": "chrome",
       "name": "Admin: Debug in Chrome",
       "request": "launch",
-      "url": "http://localhost:3000",
+      "url": "http://localhost:4673",
       "webRoot": "${workspaceFolder}/admin/src",
       "sourceMapPathOverrides": {
         "/@fs/*": "${workspaceFolder}/admin/*"
@@ -83,7 +62,7 @@
       "type": "msedge",
       "name": "Admin: Debug in Edge",
       "request": "launch",
-      "url": "http://localhost:3000",
+      "url": "http://localhost:4673",
       "webRoot": "${workspaceFolder}/admin/src",
       "sourceMapPathOverrides": {
         "/@fs/*": "${workspaceFolder}/admin/*"
@@ -99,7 +78,7 @@
       "deviceId": "ios",
       "flutterMode": "debug",
       "args": [
-        "--dart-define=API_BASE_URL=http://localhost:8080"
+        "--dart-define=API_BASE_URL=http://localhost:9371"
       ]
     },
     {
@@ -111,7 +90,7 @@
       "deviceId": "android",
       "flutterMode": "debug",
       "args": [
-        "--dart-define=API_BASE_URL=http://10.0.2.2:8080"
+        "--dart-define=API_BASE_URL=http://10.0.2.2:9371"
       ]
     },
     {
@@ -122,7 +101,7 @@
       "cwd": "${workspaceFolder}/client-app",
       "flutterMode": "profile",
       "args": [
-        "--dart-define=API_BASE_URL=http://localhost:8080"
+        "--dart-define=API_BASE_URL=http://localhost:9371"
       ]
     },
     {
@@ -134,7 +113,7 @@
       "deviceId": "ios",
       "flutterMode": "debug",
       "args": [
-        "--dart-define=API_BASE_URL=http://localhost:8080"
+        "--dart-define=API_BASE_URL=http://localhost:9371"
       ]
     },
     {
@@ -146,7 +125,7 @@
       "deviceId": "android",
       "flutterMode": "debug",
       "args": [
-        "--dart-define=API_BASE_URL=http://10.0.2.2:8080"
+        "--dart-define=API_BASE_URL=http://10.0.2.2:9371"
       ]
     },
     {
@@ -157,21 +136,10 @@
       "cwd": "${workspaceFolder}/worker-app",
       "flutterMode": "profile",
       "args": [
-        "--dart-define=API_BASE_URL=http://localhost:8080"
+        "--dart-define=API_BASE_URL=http://localhost:9371"
       ]
-    },
-    {
-      "type": "java",
-      "name": "Spring Boot-CarBroApplication<car-bro-backend>",
-      "request": "launch",
-      "cwd": "${workspaceFolder}",
-      "mainClass": "com.carbro.CarBroApplication",
-      "projectName": "car-bro-backend",
-      "args": "",
-      "envFile": "${workspaceFolder}/.env"
     }
   ],
-  // ─── COMPOUND CONFIGURATIONS ─────────────────────────────────────────────
   "compounds": [
     {
       "name": "🚀 Full Stack: Backend + Admin",

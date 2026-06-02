@@ -8,7 +8,7 @@ export default defineConfig({
     alias: { '@': path.resolve(__dirname, './src') },
   },
   server: {
-    port: 3000,        // always use 3000, no matter how you start it
+    port: 4673,        // project-specific port — avoids conflicts with other local Docker stacks
     strictPort: true,  // fail clearly instead of silently picking another port
   },
 });
